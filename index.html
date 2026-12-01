@@ -3,54 +3,151 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Abey's Beach Restaurant</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-    <style>
-        body {
-            background: #08283E;
-            color: white;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 40px 20px;
-        }
+    <title>Abey's Beach Restaurant | Digital Menu</title>
 
-        h1 {
-            font-size: 48px;
-            margin-bottom: 5px;
-        }
+    <meta name="description"
+          content="Explore our digital restaurant menu.">
 
-        h2 {
-            margin-top: 5px;
-        }
-
-        .location {
-            color: #D8B976;
-            letter-spacing: 6px;
-        }
-
-        .menu {
-            color: #32D6A1;
-            margin-top: 40px;
-        }
-
-        footer {
-            margin-top: 60px;
-            color: #AFC5CE;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <h1>Abey's</h1>
-    <h2>Beach Restaurant</h2>
-    <p class="location">BERUWALA</p>
+    <header class="hero">
 
-    <h2 class="menu">DIGITAL MENU</h2>
-    <p>Tap. Explore. Enjoy.</p>
+        <div class="brand">
 
-    <footer>Powered by TAPEX</footer>
+            <img id="restaurantLogo" class="logo"
+                 alt="Restaurant logo" hidden>
+
+            <span class="eyebrow" id="welcome">
+                WELCOME TO
+            </span>
+
+            <h1 id="restaurantName">
+                Abey's Beach Restaurant
+            </h1>
+
+            <p id="restaurantLocation">
+                Beruwala, Sri Lanka
+            </p>
+
+            <span class="hero-line"></span>
+
+            <h2 id="heroTitle">Digital Menu</h2>
+
+        </div>
+
+        <div class="languages">
+            <button data-lang="en" class="active">
+                🇬🇧 English
+            </button>
+
+            <button data-lang="ru">
+                🇷🇺 Русский
+            </button>
+
+            <button data-lang="zh">
+                🇨🇳 中文
+            </button>
+        </div>
+
+    </header>
+
+    <main class="container">
+
+        <section class="menu-heading">
+            <span class="eyebrow" id="discover">
+                DISCOVER OUR FLAVOURS
+            </span>
+
+            <h2 id="menuTitle">Explore Our Menu</h2>
+        </section>
+
+        <div class="navigation">
+
+            <div class="search-box">
+                <span aria-hidden="true">⌕</span>
+
+                <input type="search"
+                       id="searchInput"
+                       aria-label="Search food"
+                       placeholder="Search food...">
+            </div>
+
+            <nav id="categories"
+                 aria-label="Menu categories"
+                 class="categories">
+            </nav>
+
+        </div>
+
+        <p id="status" role="status">
+            Loading menu...
+        </p>
+
+        <section id="foodGrid"
+                 class="food-grid">
+        </section>
+
+        <section class="reviews"
+                 id="reviewsSection" hidden>
+
+            <h2 id="reviewTitle">
+                Enjoyed your experience?
+            </h2>
+
+            <div class="review-buttons">
+
+                <a id="googleLink"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="review google" hidden>
+                    Google Reviews
+                </a>
+
+                <a id="tripadvisorLink"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="review tripadvisor" hidden>
+                    Tripadvisor
+                </a>
+
+            </div>
+
+            <a id="whatsappLink"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="contact" hidden>
+                Contact us
+            </a>
+
+        </section>
+
+        <p id="currencyNote" class="currency-note">
+            All prices in Sri Lankan rupees.
+        </p>
+
+    </main>
+
+    <footer>
+
+        <p>POWERED BY</p>
+
+        <h2>TAPEX<span>.</span></h2>
+
+        <small>One Tap. Endless Connections.</small>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="supabase.js"></script>
+
+    <script src="script.js"></script>
 
 </body>
 </html>
