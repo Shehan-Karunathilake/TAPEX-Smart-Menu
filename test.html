@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>TAPEX Database Test</title>
+
+    <style>
+        body {
+            background: #08283E;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 25px;
+            max-width: 700px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #32D6A1;
+        }
+
+        .food-card {
+            background: #15384C;
+            padding: 18px;
+            margin: 12px 0;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>TAPEX Smart Menu</h1>
+    <h2>Database Connection Test</h2>
+
+    <p id="status">Connecting to Supabase...</p>
+
+    <div id="menu"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="supabase.js"></script>
+
+    <script>
+        async function testConnection() {
+
+            const status =
+                document.getElementById("status");
+
+            const menu =
+                document.getElementById("menu");
+
+            try {
+                const { data, error } = await db
+                    .from("menu_items")
+                    .select("name_en, price, is_visible")
+                    .eq("is_visible", true)
+                    .order("name_en");
+
+                if (error) throw error;
+
+                status.textContent =
+                    "Database connected successfully!";
+
+                status.style.color = "#32D6A1";
+
+                data.forEach(item => {
+
+                    const card =
+                        document.createElement("div");
+
+                    card.className = "food-card";
+
+                    card.textContent =
+                        item.name_en + " — Rs. " +
+                        Number(item.price).toLocaleString();
+
+                    menu.appendChild(card);
+
+                });
+
+                if (data.length === 0) {
+                    status.textContent =
+                        "Connected, but no visible food items found.";
+                }
+
+            } catch (error) {
+                status.textContent =
+                    "Connection failed: " + error.message;
+
+                status.style.color = "#ff7777";
+            }
+        }
+
+        testConnection();
+    </script>
+
+</body>
+</html>
