@@ -1,14 +1,19 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <meta name="robots" content="noindex, nofollow">
+    <meta name="robots"
+          content="noindex, nofollow">
 
-    <title>TAPEX | Admin Panel</title>
+    <title>TAPEX | Admin Dashboard</title>
+
+    <link rel="icon" href="data:,">
 
     <link rel="stylesheet" href="admin.css">
 </head>
@@ -17,14 +22,19 @@
 
     <main class="admin-container">
 
-        <div class="brand">
+        <!-- TAPEX BRANDING -->
+
+        <header class="brand">
             <h1>TAPEX<span>.</span></h1>
             <p>SMART MENU PRO</p>
-        </div>
+        </header>
 
-        <!-- Login Section -->
 
-        <section id="loginSection" class="panel">
+        <!-- ADMIN LOGIN SECTION -->
+
+        <section id="loginSection"
+                 class="panel"
+                 hidden>
 
             <h2>Admin Login</h2>
 
@@ -32,7 +42,7 @@
                 Abey's Beach Restaurant
             </p>
 
-            <form id="loginForm">
+            <form id="loginForm" method="post">
 
                 <label for="email">
                     Email Address
@@ -55,8 +65,11 @@
                        required>
 
                 <button type="submit"
-                        id="loginButton">
+                        id="loginButton"
+                        disabled>
+
                     Sign In
+
                 </button>
 
             </form>
@@ -67,50 +80,345 @@
 
         </section>
 
-        <!-- Dashboard Section -->
+
+        <!-- ADMIN DASHBOARD -->
 
         <section id="dashboardSection"
-                 class="panel" hidden>
+                 class="panel"
+                 hidden>
 
-            <h2>Admin Dashboard</h2>
+            <header class="dashboard-heading">
 
-            <h3 id="restaurantName"></h3>
+                <div class="restaurant-info">
 
-            <p id="welcomeMessage"></p>
+                    <p class="eyebrow">
+                        RESTAURANT MANAGEMENT
+                    </p>
 
-            <div class="success-box">
-                Authentication successful.
-                <br>
-                Restaurant access verified.
+                    <h2>Admin Dashboard</h2>
+
+                    <h3 id="restaurantName"></h3>
+
+                    <p id="welcomeMessage"></p>
+
+                </div>
+
+                <div class="header-actions">
+
+                    <a href="index.html"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="menu-link">
+
+                        View Customer Menu
+
+                    </a>
+
+                    <button type="button"
+                            id="logoutButton"
+                            class="secondary-btn">
+
+                        Sign Out
+
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- DASHBOARD STATISTICS -->
+
+            <div class="dashboard-stats">
+
+                <div class="stat-card">
+
+                    <span>Total Food Items</span>
+
+                    <h2 id="totalItems">0</h2>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <span>Visible Items</span>
+
+                    <h2 id="visibleItems">0</h2>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <span>Hidden Items</span>
+
+                    <h2 id="hiddenItems">0</h2>
+
+                </div>
+
             </div>
 
-            <a href="index.html"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="menu-link">
-                View Customer Menu
-            </a>
 
-            <button id="logoutButton"
-                    class="logout">
-                Sign Out
-            </button>
+            <!-- MANAGEMENT STATUS -->
+
+            <p id="managementMessage"
+               role="status"
+               aria-live="polite"></p>
+
+
+            <!-- FOOD MANAGEMENT SECTION -->
+
+            <section class="management-panel">
+
+                <div class="section-heading">
+
+                    <div>
+
+                        <h2>Manage Food Items</h2>
+
+                        <p class="helper-text">
+                            Add, edit and manage your restaurant menu.
+                        </p>
+
+                    </div>
+
+                    <button type="button"
+                            id="addFoodButton">
+
+                        + Add Food Item
+
+                    </button>
+
+                </div>
+
+                <input type="search"
+                       id="adminSearch"
+                       placeholder="Search food items..."
+                       aria-label="Search food items">
+
+                <div id="foodList"></div>
+
+            </section>
+
+
+            <!-- ADD AND EDIT FOOD FORM -->
+
+            <section id="foodFormSection"
+                     class="management-panel"
+                     hidden>
+
+                <h2 id="formTitle">
+                    Add New Food Item
+                </h2>
+
+                <form id="foodForm" method="post">
+
+                    <input type="hidden" id="foodId">
+
+                    <fieldset id="foodFields">
+
+
+                        <!-- ENGLISH FOOD NAME -->
+
+                        <label for="foodNameEn">
+                            Food Name — English *
+                        </label>
+
+                        <input type="text"
+                               id="foodNameEn"
+                               placeholder="e.g. Chicken Fried Rice"
+                               maxlength="150"
+                               required>
+
+
+                        <!-- AUTOMATIC TRANSLATION -->
+
+                        <div class="translation-box">
+
+                            <h3>Automatic Translation</h3>
+
+                            <p class="helper-text">
+
+                                Enter the food name in English.
+                                Russian and Chinese translations
+                                will be generated automatically
+                                when you save.
+
+                            </p>
+
+                            <button type="button"
+                                    id="translateButton"
+                                    class="secondary-btn">
+
+                                Generate Translations
+
+                            </button>
+
+                            <p id="translationStatus"
+                               role="status"
+                               aria-live="polite"></p>
+
+                            <details id="translationDetails">
+
+                                <summary>
+                                    View or edit translations
+                                </summary>
+
+                                <div class="translation-fields">
+
+                                    <label for="foodNameRu">
+                                        Russian
+                                    </label>
+
+                                    <input type="text"
+                                           id="foodNameRu"
+                                           lang="ru"
+                                           maxlength="500"
+                                           placeholder="Generated automatically">
+
+                                    <label for="foodNameZh">
+                                        Simplified Chinese
+                                    </label>
+
+                                    <input type="text"
+                                           id="foodNameZh"
+                                           lang="zh-CN"
+                                           maxlength="500"
+                                           placeholder="Generated automatically">
+
+                                </div>
+
+                            </details>
+
+                        </div>
+
+
+                        <!-- FOOD CATEGORY -->
+
+                        <label for="foodCategory">
+                            Category *
+                        </label>
+
+                        <select id="foodCategory" required>
+
+                            <option value="">
+                                Select a category
+                            </option>
+
+                        </select>
+
+
+                        <!-- FOOD PRICE -->
+
+                        <label for="foodPrice">
+                            Price (LKR) *
+                        </label>
+
+                        <input type="number"
+                               id="foodPrice"
+                               min="0"
+                               max="99999999.99"
+                               step="0.01"
+                               placeholder="0.00"
+                               required>
+
+
+                        <!-- FOOD PHOTO -->
+
+                        <label for="foodImage">
+                            Food Photo (Maximum 5 MB)
+                        </label>
+
+                        <input type="file"
+                               id="foodImage"
+                               accept="image/jpeg,image/png,image/webp">
+
+                        <p class="helper-text">
+                            Supported formats: JPG, PNG and WebP.
+                        </p>
+
+                        <img id="photoPreview"
+                             class="photo-preview"
+                             alt="Food photo preview"
+                             hidden>
+
+
+                        <!-- FOOD VISIBILITY -->
+
+                        <label for="foodVisible"
+                               class="checkbox-label">
+
+                            <input type="checkbox"
+                                   id="foodVisible"
+                                   checked>
+
+                            Show on customer menu
+
+                        </label>
+
+
+                        <!-- FORM ACTION BUTTONS -->
+
+                        <div class="form-actions">
+
+                            <button type="submit"
+                                    id="saveFoodButton">
+
+                                Save Food Item
+
+                            </button>
+
+                            <button type="button"
+                                    id="cancelFoodButton"
+                                    class="secondary-btn">
+
+                                Cancel
+
+                            </button>
+
+                        </div>
+
+                    </fieldset>
+
+                </form>
+
+            </section>
 
         </section>
 
-        <p id="message" role="status"></p>
+
+        <!-- AUTHENTICATION STATUS -->
+
+        <p id="message"
+           role="status"
+           aria-live="polite">
+
+            Checking session...
+
+        </p>
+
+
+        <!-- FOOTER -->
 
         <footer>
+
             Powered by TAPEX Smart Menu Pro
+
         </footer>
 
     </main>
+
+
+    <!-- JAVASCRIPT FILES -->
+    <!-- KEEP THIS LOADING ORDER -->
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script src="supabase.js"></script>
 
+    <script src="management.js"></script>
+
     <script src="admin.js"></script>
 
 </body>
+
 </html>
