@@ -1,153 +1,483 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
+    <meta name="description"
+          content="Explore our digital restaurant menu, discover our food and read guest reviews.">
+
+    <meta name="theme-color"
+          content="#08283E">
+
     <title>Abey's Beach Restaurant | Digital Menu</title>
 
-    <meta name="description"
-          content="Explore our digital restaurant menu.">
+    <link rel="icon" href="data:,">
+
+    <!-- MAIN WEBSITE STYLES -->
 
     <link rel="stylesheet" href="style.css">
+
+    <!-- GOOGLE REVIEW STYLES -->
+
+    <link rel="stylesheet" href="reviews.css">
+
 </head>
 
 <body>
+
+
+    <!-- ====================================== -->
+    <!-- RESTAURANT HERO SECTION                -->
+    <!-- ====================================== -->
 
     <header class="hero">
 
         <div class="brand">
 
-            <img id="restaurantLogo" class="logo"
-                 alt="Restaurant logo" hidden>
+
+            <!-- Restaurant Logo -->
+
+            <img id="restaurantLogo"
+                 class="logo"
+                 alt="Restaurant logo"
+                 hidden>
+
+
+            <!-- Welcome Text -->
 
             <span class="eyebrow" id="welcome">
+
                 WELCOME TO
+
             </span>
 
+
+            <!-- Restaurant Name -->
+
             <h1 id="restaurantName">
+
                 Abey's Beach Restaurant
+
             </h1>
 
+
+            <!-- Restaurant Location -->
+
             <p id="restaurantLocation">
+
                 Beruwala, Sri Lanka
+
             </p>
+
+
+            <!-- Decorative Line -->
 
             <span class="hero-line"></span>
 
-            <h2 id="heroTitle">Digital Menu</h2>
+
+            <!-- Digital Menu Title -->
+
+            <h2 id="heroTitle">
+
+                Digital Menu
+
+            </h2>
 
         </div>
 
+
+        <!-- ================================== -->
+        <!-- LANGUAGE SELECTION                 -->
+        <!-- ================================== -->
+
         <div class="languages">
-            <button data-lang="en" class="active">
+
+            <button type="button"
+                    data-lang="en"
+                    class="active"
+                    aria-pressed="true">
+
                 🇬🇧 English
+
             </button>
 
-            <button data-lang="ru">
+
+            <button type="button"
+                    data-lang="ru"
+                    aria-pressed="false">
+
                 🇷🇺 Русский
+
             </button>
 
-            <button data-lang="zh">
+
+            <button type="button"
+                    data-lang="zh"
+                    aria-pressed="false">
+
                 🇨🇳 中文
+
             </button>
+
         </div>
 
     </header>
 
+
+    <!-- ====================================== -->
+    <!-- CUSTOMER ENGAGEMENT BUTTONS            -->
+    <!-- WhatsApp, Google Review, Tripadvisor   -->
+    <!-- ====================================== -->
+
+    <section id="reviewsSection"
+             class="reviews"
+             hidden>
+
+        <h2 id="reviewTitle">
+
+            Enjoying your experience?
+
+        </h2>
+
+        <div class="review-links">
+
+
+            <!-- WhatsApp Contact -->
+
+            <a id="whatsappLink"
+               class="review-link whatsapp"
+               target="_blank"
+               rel="noopener noreferrer"
+               hidden>
+
+                WhatsApp
+
+            </a>
+
+
+            <!-- Google Review Button -->
+
+            <a id="googleLink"
+               class="review-link google"
+               target="_blank"
+               rel="noopener noreferrer"
+               hidden>
+
+                Google Review
+
+            </a>
+
+
+            <!-- Tripadvisor Button -->
+
+            <a id="tripadvisorLink"
+               class="review-link tripadvisor"
+               target="_blank"
+               rel="noopener noreferrer"
+               hidden>
+
+                Tripadvisor
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- ====================================== -->
+    <!-- GOOGLE REVIEWS CAROUSEL                -->
+    <!-- ====================================== -->
+
+    <section id="guestReviews"
+             class="guest-reviews"
+             aria-labelledby="guestReviewsTitle"
+             hidden>
+
+
+        <!-- Reviews Section Heading -->
+
+        <div class="review-heading">
+
+            <h2 id="guestReviewsTitle">
+
+                Google Reviews
+
+            </h2>
+
+
+            <!-- Read All Google Reviews -->
+
+            <a id="readGoogleReviews"
+               target="_blank"
+               rel="noopener noreferrer"
+               hidden>
+
+                Read all reviews
+
+            </a>
+
+        </div>
+
+
+        <!-- Review Carousel Card -->
+
+        <div id="reviewCard"
+             class="guest-review-card"
+             hidden>
+
+
+            <!-- Review Star Rating -->
+
+            <div id="reviewStars"
+                 class="review-stars">
+
+            </div>
+
+
+            <!-- Customer Review Text -->
+
+            <p id="reviewText"
+               class="review-text">
+
+            </p>
+
+
+            <!-- Reviewer Name -->
+
+            <p id="reviewAuthor"
+               class="review-author">
+
+            </p>
+
+
+            <!-- Original Google Review Link -->
+
+            <a id="originalReviewLink"
+               class="original-review-link"
+               target="_blank"
+               rel="noopener noreferrer"
+               hidden>
+
+                View original review
+
+            </a>
+
+
+            <!-- Review Carousel Controls -->
+
+            <div id="reviewControls"
+                 class="review-controls">
+
+
+                <!-- Previous Review -->
+
+                <button type="button"
+                        id="previousReview"
+                        aria-label="Previous review">
+
+                    &#10094;
+
+                </button>
+
+
+                <!-- Dynamic Review Dots -->
+
+                <div id="reviewDots"
+                     class="review-dots">
+
+                </div>
+
+
+                <!-- Next Review -->
+
+                <button type="button"
+                        id="nextReview"
+                        aria-label="Next review">
+
+                    &#10095;
+
+                </button>
+
+
+                <!-- Pause / Play Button -->
+
+                <button type="button"
+                        id="pauseReviews"
+                        aria-label="Pause reviews">
+
+                    Pause
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ====================================== -->
+    <!-- MAIN DIGITAL FOOD MENU                 -->
+    <!-- ====================================== -->
+
     <main class="container">
 
-        <section class="menu-heading">
+
+        <!-- Menu Section Heading -->
+
+        <section class="section-heading">
+
             <span class="eyebrow" id="discover">
+
                 DISCOVER OUR FLAVOURS
+
             </span>
 
-            <h2 id="menuTitle">Explore Our Menu</h2>
+            <h2 id="menuTitle">
+
+                Explore Our Menu
+
+            </h2>
+
         </section>
+
+
+        <!-- ================================== -->
+        <!-- FOOD SEARCH AND CATEGORY FILTERS   -->
+        <!-- ================================== -->
 
         <div class="navigation">
 
+
+            <!-- Food Search Bar -->
+
             <div class="search-box">
-                <span aria-hidden="true">⌕</span>
+
+                <span class="search-icon"
+                      aria-hidden="true">
+
+                    &#9906;
+
+                </span>
 
                 <input type="search"
                        id="searchInput"
-                       aria-label="Search food"
-                       placeholder="Search food...">
+                       placeholder="Search food..."
+                       aria-label="Search food items"
+                       autocomplete="off">
+
             </div>
 
+
+            <!-- Dynamic Food Categories -->
+
             <nav id="categories"
-                 aria-label="Menu categories"
-                 class="categories">
+                 class="categories"
+                 aria-label="Food categories">
+
             </nav>
 
         </div>
 
-        <p id="status" role="status">
+
+        <!-- ================================== -->
+        <!-- MENU STATUS MESSAGE                -->
+        <!-- ================================== -->
+
+        <p id="status"
+           class="status"
+           role="status"
+           aria-live="polite">
+
             Loading menu...
+
         </p>
 
+
+        <!-- ================================== -->
+        <!-- DYNAMIC FOOD ITEMS GRID            -->
+        <!-- Loaded from Supabase Database      -->
+        <!-- ================================== -->
+
         <section id="foodGrid"
-                 class="food-grid">
-        </section>
-
-        <section class="reviews"
-                 id="reviewsSection" hidden>
-
-            <h2 id="reviewTitle">
-                Enjoyed your experience?
-            </h2>
-
-            <div class="review-buttons">
-
-                <a id="googleLink"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="review google" hidden>
-                    Google Reviews
-                </a>
-
-                <a id="tripadvisorLink"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="review tripadvisor" hidden>
-                    Tripadvisor
-                </a>
-
-            </div>
-
-            <a id="whatsappLink"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="contact" hidden>
-                Contact us
-            </a>
+                 class="food-grid"
+                 aria-label="Restaurant food menu">
 
         </section>
 
-        <p id="currencyNote" class="currency-note">
-            All prices in Sri Lankan rupees.
+
+        <!-- Currency Information -->
+
+        <p id="currencyNote"
+           class="currency-note">
+
+            All prices are in Sri Lankan rupees.
+
         </p>
 
     </main>
 
-    <footer>
 
-        <p>POWERED BY</p>
+    <!-- ====================================== -->
+    <!-- TAPEX BRANDING FOOTER                  -->
+    <!-- ====================================== -->
 
-        <h2>TAPEX<span>.</span></h2>
+    <footer class="footer">
 
-        <small>One Tap. Endless Connections.</small>
+        <p class="powered-by">
+
+            POWERED BY
+
+        </p>
+
+        <h2 class="tapex-brand">
+
+            TAPEX<span>.</span>
+
+        </h2>
+
+        <p class="tagline">
+
+            One Tap. Endless Connections.
+
+        </p>
 
     </footer>
 
+
+    <!-- ====================================== -->
+    <!-- JAVASCRIPT FILES                       -->
+    <!-- KEEP THIS EXACT LOADING ORDER          -->
+    <!-- ====================================== -->
+
+
+    <!-- Supabase JavaScript Library -->
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+    <!-- Supabase Database Connection -->
 
     <script src="supabase.js"></script>
 
+
+    <!-- Digital Food Menu System -->
+
     <script src="script.js"></script>
 
+
+    <!-- Google Reviews Carousel System -->
+
+    <script src="reviews.js"></script>
+
+
 </body>
+
 </html>
