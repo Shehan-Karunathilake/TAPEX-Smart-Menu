@@ -1,0 +1,303 @@
+
+/* ==========================================
+   TAPEX SMART MENU PRO
+   Google Reviews & Customer Engagement
+========================================== */
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* CONTACT AND REVIEW BUTTONS */
+
+#reviewsSection {
+    width: calc(100% - 32px);
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 12px;
+    text-align: center;
+    background: transparent;
+    border: none;
+}
+
+#reviewTitle {
+    font-size: 15px;
+    color: #adc4ce;
+    margin-bottom: 15px;
+}
+
+#googleLink,
+#tripadvisorLink,
+#whatsappLink {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+
+    min-height: 44px;
+    max-width: 100%;
+
+    padding: 10px 18px;
+    margin: 4px;
+
+    border: 1px solid transparent;
+    border-radius: 50px;
+
+    background: #f5faf9;
+    color: #08283e;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+#googleLink::before {
+    content: "★";
+    color: #c99837;
+    font-size: 18px;
+}
+
+#whatsappLink {
+    color: #087b58;
+}
+
+#tripadvisorLink {
+    color: #087b58;
+}
+
+#googleLink:hover,
+#tripadvisorLink:hover,
+#whatsappLink:hover {
+    background: #32d6a1;
+    color: #08283e;
+}
+
+
+/* GOOGLE REVIEW SECTION */
+
+.guest-reviews {
+    width: calc(100% - 32px);
+    max-width: 900px;
+    margin: 15px auto 30px;
+}
+
+.review-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.review-heading h2 {
+    margin: 0;
+    color: #d8b976;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+#readGoogleReviews {
+    color: #32d6a1;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+
+/* REVIEW CARD */
+
+.guest-review-card {
+    background:
+        linear-gradient(
+            145deg,
+            #14384c,
+            #08283e
+        );
+
+    border: 1px solid #d8b97635;
+    border-radius: 18px;
+
+    padding: 24px;
+
+    text-align: center;
+
+    box-shadow:
+        0 12px 30px #00000015;
+}
+
+
+/* GOLD STAR RATING */
+
+.review-stars {
+    font-size: 24px;
+    letter-spacing: 4px;
+    color: #e9ba63;
+    margin-bottom: 14px;
+}
+
+
+/* REVIEW TEXT */
+
+.review-text {
+    color: #f4f8fa;
+    font-size: 15px;
+    line-height: 1.7;
+    font-style: italic;
+
+    margin: 10px auto 12px;
+
+    max-width: 650px;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.review-author {
+    color: #adc4ce;
+    font-size: 12px;
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+}
+
+.original-review-link {
+    color: #32d6a1;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+
+/* CAROUSEL NAVIGATION */
+
+.review-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.review-controls button {
+    border: 1px solid #ffffff20;
+    background: #ffffff08;
+    color: #adc4ce;
+    border-radius: 30px;
+    padding: 8px 12px;
+    cursor: pointer;
+    min-height: 40px;
+}
+
+.review-controls button:hover {
+    color: #32d6a1;
+    border-color: #32d6a1;
+}
+
+.review-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+
+.review-dots .review-dot {
+    width: 30px;
+    height: 40px;
+    min-height: 40px;
+    border: none;
+    padding: 10px;
+    background: transparent;
+    position: relative;
+}
+
+.review-dot::after {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #54717f;
+}
+
+.review-dot.active::after {
+    background: #d8b976;
+    width: 9px;
+    height: 9px;
+}
+
+#pauseReviews {
+    font-size: 11px;
+}
+
+
+/* ACCESSIBILITY */
+
+.guest-reviews button:focus-visible,
+.guest-reviews a:focus-visible,
+#reviewsSection a:focus-visible {
+    outline: 2px solid #d8b976;
+    outline-offset: 3px;
+}
+
+
+/* MOBILE RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+
+    #reviewsSection {
+        margin: 12px auto;
+        padding: 8px 0;
+    }
+
+    #googleLink,
+    #tripadvisorLink,
+    #whatsappLink {
+        font-size: 12px;
+        padding: 9px 14px;
+    }
+
+    .guest-reviews {
+        margin: 12px auto 22px;
+    }
+
+    .guest-review-card {
+        padding: 18px 14px;
+        border-radius: 14px;
+    }
+
+    .review-stars {
+        font-size: 22px;
+    }
+
+    .review-text {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .review-author {
+        font-size: 11px;
+    }
+
+    .review-controls {
+        gap: 5px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #reviewsSection a,
+    .guest-reviews * {
+        transition: none !important;
+        animation: none !important;
+    }
+
+}
+
+/* END OF GOOGLE REVIEW STYLES */
