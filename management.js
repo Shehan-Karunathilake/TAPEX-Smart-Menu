@@ -1,24 +1,39 @@
 
 // =============================================
 // TAPEX SMART MENU PRO
-// Restaurant Food Management System
+// Food & Category Management Integration
 // Translation Provider: MyMemory Free API
 // Languages: English, Russian, Simplified Chinese
 // =============================================
 
 const mg = id => document.getElementById(id);
 
+
+// =============================================
+// APPLICATION STATE
+// =============================================
+
 let adminFoods = [];
+
 let adminCategories = [];
+
 let managementBusy = false;
+
 let managementSession = 0;
+
 let previewObjectUrl = null;
+
 let translationSource = "";
 
+
 const imageTypes = {
+
     "image/jpeg": "jpg",
+
     "image/png": "png",
+
     "image/webp": "webp"
+
 };
 
 
@@ -32,6 +47,7 @@ function managementMessage(text, success = false) {
 
     mg("managementMessage").style.color =
         success ? "#32D6A1" : "#FF9999";
+
 }
 
 
@@ -41,6 +57,7 @@ function translationMessage(text, success = false) {
 
     mg("translationStatus").style.color =
         success ? "#32D6A1" : "#FF9999";
+
 }
 
 
@@ -52,6 +69,7 @@ function isCurrentManagement(ctx) {
 
     return activeRestaurant?.id === ctx.restaurantId &&
            managementSession === ctx.session;
+
 }
 
 
@@ -62,23 +80,35 @@ function ensureCurrentManagement(ctx) {
         throw new Error(
             "Your session has changed. Please sign in again."
         );
+
     }
+
 }
 
 
 // =============================================
 // MANAGEMENT BUSY STATE
+// FOOD + CATEGORY MANAGEMENT INTEGRATION
 // =============================================
 
 function setManagementBusy(busy) {
 
     managementBusy = busy;
 
+
+    // Disable food form controls.
+
     mg("foodFields").disabled = busy;
+
+
+    // Disable main action buttons.
 
     mg("addFoodButton").disabled = busy;
 
     mg("logoutButton").disabled = busy;
+
+
+    // Disable food item action buttons.
 
     mg("foodList")
         .querySelectorAll("button")
@@ -87,12 +117,33 @@ function setManagementBusy(busy) {
             button.disabled = busy;
 
         });
+
+
+    // Synchronize category management controls.
+
+    if (
+        typeof window.setCategoryManagementBusy === "function"
+    ) {
+
+        window.setCategoryManagementBusy(busy);
+
+    }
+
 }
 
 
+// =============================================
+// RUN MANAGEMENT OPERATIONS SAFELY
+// =============================================
+
 async function runManagementAction(action) {
 
-    if (managementBusy || !activeRestaurant) return;
+    if (managementBusy || !activeRestaurant) {
+
+        return;
+
+    }
+
 
     const ctx = {
 
@@ -102,9 +153,11 @@ async function runManagementAction(action) {
 
     };
 
+
     setManagementBusy(true);
 
     managementMessage("");
+
 
     try {
 
@@ -115,8 +168,12 @@ async function runManagementAction(action) {
         if (isCurrentManagement(ctx)) {
 
             managementMessage(
-                error.message || "Something went wrong."
+
+                error.message ||
+                "Something went wrong. Please try again."
+
             );
+
         }
 
     } finally {
@@ -130,27 +187,37 @@ async function runManagementAction(action) {
 
             mg("translateButton").textContent =
                 "Generate Translations";
+
         }
+
     }
+
 }
 
 
 // =============================================
-// LOAD RESTAURANT DATA
+// LOAD RESTAURANT FOOD ITEMS AND CATEGORIES
 // =============================================
 
 async function loadManagement(ctx) {
 
     ensureCurrentManagement(ctx);
 
+
     const [categoryResult, foodResult] =
         await Promise.all([
+
+
+            // Load restaurant categories.
 
             db.from("categories")
                 .select("*")
                 .eq("restaurant_id", ctx.restaurantId)
                 .order("sort_order")
                 .order("name_en"),
+
+
+            // Load visible and hidden food items.
 
             db.from("menu_items")
                 .select("*")
@@ -160,55 +227,111 @@ async function loadManagement(ctx) {
 
         ]);
 
+
     ensureCurrentManagement(ctx);
+
 
     if (categoryResult.error) {
 
         throw categoryResult.error;
+
     }
+
 
     if (foodResult.error) {
 
         throw foodResult.error;
+
     }
 
-    adminCategories = categoryResult.data || [];
 
-    adminFoods = foodResult.data || [];
+    // Store database results.
+
+    adminCategories =
+        categoryResult.data || [];
+
+    adminFoods =
+        foodResult.data || [];
+
+
+    // Refresh food category dropdown.
 
     renderCategoryOptions();
 
+
+    // Refresh food management dashboard.
+
     renderAdminFoods();
+
+
+    // Refresh category management dashboard.
+
+    if (
+        typeof window.renderCategoryManagement === "function"
+    ) {
+
+        window.renderCategoryManagement();
+
+    } else {
+
+        console.warn(
+            "TAPEX Category Management is not loaded. " +
+            "Check categories.js and the script loading order."
+        );
+
+    }
+
+
+    console.info(
+
+        "TAPEX food items loaded:",
+
+        adminFoods.length
+
+    );
+
+
+    console.info(
+
+        "TAPEX categories loaded:",
+
+        adminCategories.length
+
+    );
+
 }
 
 
 // =============================================
-// REFRESH DASHBOARD AFTER SAVING
+// REFRESH DASHBOARD AFTER DATABASE CHANGES
 // =============================================
 
 async function refreshAfterSave(ctx, successText) {
 
     ensureCurrentManagement(ctx);
 
+
     try {
 
         await loadManagement(ctx);
 
-        managementMessage(
-            successText,
-            true
-        );
+        managementMessage(successText, true);
 
     } catch {
 
         if (isCurrentManagement(ctx)) {
 
             managementMessage(
+
                 "Changes saved, but the dashboard could not " +
                 "refresh. Please reload the page."
+
             );
+
         }
+
     }
+
 }
 
 
@@ -220,46 +343,85 @@ function renderStatistics() {
 
     const totalItems = adminFoods.length;
 
+
     const visibleItems = adminFoods.filter(
+
         food => food.is_visible
+
     ).length;
+
 
     const hiddenItems = adminFoods.filter(
+
         food => !food.is_visible
+
     ).length;
 
-    mg("totalItems").textContent = totalItems;
 
-    mg("visibleItems").textContent = visibleItems;
+    mg("totalItems").textContent =
+        totalItems;
 
-    mg("hiddenItems").textContent = hiddenItems;
+
+    mg("visibleItems").textContent =
+        visibleItems;
+
+
+    mg("hiddenItems").textContent =
+        hiddenItems;
+
 }
 
 
 // =============================================
 // CATEGORY DROPDOWN
+// AUTOMATIC CATEGORY SYNCHRONIZATION
 // =============================================
 
 function renderCategoryOptions() {
 
     const select = mg("foodCategory");
 
+    const previousValue = select.value;
+
+
     select.replaceChildren();
+
 
     const placeholder =
         document.createElement("option");
 
+
     placeholder.value = "";
 
-    placeholder.textContent = "Select a category";
+    placeholder.textContent =
+        "Select a category";
 
     placeholder.disabled = true;
 
     placeholder.selected = true;
 
+
     select.appendChild(placeholder);
 
-    adminCategories.forEach(category => {
+
+    // Sort categories by display order.
+
+    const sortedCategories =
+        [...adminCategories].sort(
+
+            (a, b) =>
+
+                Number(a.sort_order) -
+                Number(b.sort_order) ||
+
+                a.name_en.localeCompare(b.name_en)
+
+        );
+
+
+    // Generate category options.
+
+    sortedCategories.forEach(category => {
 
         const option =
             document.createElement("option");
@@ -271,6 +433,25 @@ function renderCategoryOptions() {
         select.appendChild(option);
 
     });
+
+
+    // Preserve the previously selected category
+    // if it still exists.
+
+    if (
+        sortedCategories.some(
+            category => category.id === previousValue
+        )
+    ) {
+
+        select.value = previousValue;
+
+    } else {
+
+        select.value = "";
+
+    }
+
 }
 
 
@@ -282,23 +463,54 @@ function validImageUrl(value) {
 
     if (!value) return null;
 
+
     try {
 
         const url = new URL(value);
 
-        return url.protocol === "https:"
-            ? url.href
-            : null;
+
+        if (
+
+            url.protocol !== "https:" ||
+
+            url.username ||
+
+            url.password
+
+        ) {
+
+            return null;
+
+        }
+
+
+        return url.href;
 
     } catch {
 
         return null;
+
     }
+
 }
 
 
 // =============================================
-// CREATE ACTION BUTTONS
+// CHECK IF CATEGORY FORM IS OPEN
+// =============================================
+
+function categoryFormIsOpen() {
+
+    const section =
+        document.getElementById("categoryFormSection");
+
+    return Boolean(section && !section.hidden);
+
+}
+
+
+// =============================================
+// CREATE FOOD ACTION BUTTONS
 // =============================================
 
 function createActionButton(
@@ -310,6 +522,7 @@ function createActionButton(
     const button =
         document.createElement("button");
 
+
     button.type = "button";
 
     button.textContent = text;
@@ -318,16 +531,39 @@ function createActionButton(
 
     button.disabled = managementBusy;
 
+
     button.addEventListener("click", () => {
 
-        if (!managementBusy && activeRestaurant) {
+        if (
+
+            !managementBusy &&
+
+            activeRestaurant
+
+        ) {
+
+            if (categoryFormIsOpen()) {
+
+                managementMessage(
+
+                    "Please save or close the category form " +
+                    "before changing food items."
+
+                );
+
+                return;
+
+            }
 
             action();
+
         }
 
     });
 
+
     return button;
+
 }
 
 
@@ -339,29 +575,49 @@ function renderAdminFoods() {
 
     renderStatistics();
 
+
     const list = mg("foodList");
 
     list.replaceChildren();
+
 
     const search = mg("adminSearch")
         .value
         .trim()
         .toLowerCase();
 
-    const filtered = adminFoods.filter(food =>
 
-        [
+    // Search across all three languages
+    // and the English category name.
+
+    const filtered = adminFoods.filter(food => {
+
+        const category = adminCategories.find(
+
+            item => item.id === food.category_id
+
+        );
+
+
+        return [
+
             food.name_en,
+
             food.name_ru,
-            food.name_zh
+
+            food.name_zh,
+
+            category?.name_en
 
         ].some(name =>
 
             (name || "")
                 .toLowerCase()
                 .includes(search)
-        )
-    );
+
+        );
+
+    });
 
 
     // Empty food list.
@@ -371,25 +627,30 @@ function renderAdminFoods() {
         const empty =
             document.createElement("p");
 
-        empty.textContent = "No food items found.";
+        empty.className = "helper-text";
+
+        empty.textContent =
+            "No food items found.";
 
         list.appendChild(empty);
 
         return;
+
     }
 
 
-    // Create food cards.
+    // Create food item cards.
 
     filtered.forEach(food => {
 
         const card =
             document.createElement("article");
 
-        card.className = "admin-food-card";
+        card.className =
+            "admin-food-card";
 
 
-        // Image placeholder.
+        // Create image placeholder.
 
         const placeholder = () => {
 
@@ -402,32 +663,42 @@ function renderAdminFoods() {
             box.textContent = "No photo";
 
             return box;
+
         };
 
+
         let photo = placeholder();
+
 
         const imageUrl =
             validImageUrl(food.image_url);
 
 
-        // Food image.
+        // Display food photo.
 
         if (imageUrl) {
 
-            photo = document.createElement("img");
+            photo =
+                document.createElement("img");
 
-            photo.className = "admin-food-photo";
+            photo.className =
+                "admin-food-photo";
 
-            photo.alt = food.name_en;
+            photo.alt =
+                food.name_en;
 
-            photo.loading = "lazy";
+            photo.loading =
+                "lazy";
 
             photo.onerror = () => {
 
                 photo.replaceWith(placeholder());
+
             };
 
-            photo.src = imageUrl;
+            photo.src =
+                imageUrl;
+
         }
 
 
@@ -436,30 +707,36 @@ function renderAdminFoods() {
         const info =
             document.createElement("div");
 
-        info.className = "admin-food-info";
+        info.className =
+            "admin-food-info";
 
 
-        // English food name.
+        // Food name.
 
         const name =
             document.createElement("h3");
 
-        name.textContent = food.name_en;
+        name.textContent =
+            food.name_en;
 
 
-        // Category.
+        // Find the linked category.
 
-        const category = adminCategories.find(
+        const category =
+            adminCategories.find(
 
-            item => item.id === food.category_id
+                item => item.id === food.category_id
 
-        );
+            );
+
 
         const categoryText =
             document.createElement("p");
 
         categoryText.textContent =
-            category?.name_en || "Uncategorized";
+
+            category?.name_en ||
+            "Uncategorized";
 
 
         // Food price.
@@ -472,14 +749,17 @@ function renderAdminFoods() {
             "LKR " +
 
             Number(food.price).toLocaleString(
+
                 "en-LK",
+
                 {
                     maximumFractionDigits: 2
                 }
+
             );
 
 
-        // Visibility status.
+        // Food visibility.
 
         const visibility =
             document.createElement("div");
@@ -490,11 +770,15 @@ function renderAdminFoods() {
 
             (food.is_visible ? " visible" : "");
 
+
         visibility.textContent =
-            food.is_visible ? "Visible" : "Hidden";
 
+            food.is_visible
 
-        // Append food information.
+                ? "Visible"
+
+                : "Hidden";
+
 
         info.append(
 
@@ -514,9 +798,12 @@ function renderAdminFoods() {
         const actions =
             document.createElement("div");
 
-        actions.className = "food-actions";
+        actions.className =
+            "food-actions";
+
 
         actions.append(
+
 
             createActionButton(
 
@@ -528,6 +815,7 @@ function renderAdminFoods() {
 
             ),
 
+
             createActionButton(
 
                 food.is_visible ? "Hide" : "Show",
@@ -538,6 +826,7 @@ function renderAdminFoods() {
 
             ),
 
+
             createActionButton(
 
                 "Delete",
@@ -547,10 +836,11 @@ function renderAdminFoods() {
                 () => deleteFood(food)
 
             )
+
         );
 
 
-        // Append the complete card.
+        // Append complete food card.
 
         card.append(
 
@@ -562,38 +852,49 @@ function renderAdminFoods() {
 
         );
 
+
         list.appendChild(card);
 
     });
+
 }
 
 
 // =============================================
-// CLEAR PHOTO PREVIEW
+// CLEAR FOOD PHOTO PREVIEW
 // =============================================
 
 function clearPhotoPreview() {
 
     if (previewObjectUrl) {
 
-        URL.revokeObjectURL(previewObjectUrl);
+        URL.revokeObjectURL(
+            previewObjectUrl
+        );
 
         previewObjectUrl = null;
+
     }
 
-    mg("photoPreview").removeAttribute("src");
 
-    mg("photoPreview").hidden = true;
+    mg("photoPreview")
+        .removeAttribute("src");
+
+
+    mg("photoPreview").hidden =
+        true;
+
 }
 
 
 // =============================================
-// RESTORE EXISTING PHOTO PREVIEW
+// RESTORE EXISTING FOOD PHOTO
 // =============================================
 
 function restoreExistingPhotoPreview() {
 
     clearPhotoPreview();
+
 
     const food = adminFoods.find(
 
@@ -601,15 +902,21 @@ function restoreExistingPhotoPreview() {
 
     );
 
+
     const imageUrl =
         validImageUrl(food?.image_url);
 
+
     if (imageUrl) {
 
-        mg("photoPreview").src = imageUrl;
+        mg("photoPreview").src =
+            imageUrl;
 
-        mg("photoPreview").hidden = false;
+        mg("photoPreview").hidden =
+            false;
+
     }
+
 }
 
 
@@ -618,6 +925,37 @@ function restoreExistingPhotoPreview() {
 // =============================================
 
 function openFoodForm(food = null) {
+
+
+    // Prevent overlapping category and food forms.
+
+    if (categoryFormIsOpen()) {
+
+        managementMessage(
+
+            "Please save or close the category form first."
+
+        );
+
+        return;
+
+    }
+
+
+    // Require at least one available category.
+
+    if (!adminCategories.length) {
+
+        managementMessage(
+
+            "Please create a category before adding food items."
+
+        );
+
+        return;
+
+    }
+
 
     mg("foodForm").reset();
 
@@ -628,12 +966,13 @@ function openFoodForm(food = null) {
     translationMessage("");
 
 
-    // Food item ID.
+    // Food ID.
 
-    mg("foodId").value = food?.id || "";
+    mg("foodId").value =
+        food?.id || "";
 
 
-    // Form title.
+    // Form heading.
 
     mg("formTitle").textContent =
 
@@ -644,13 +983,19 @@ function openFoodForm(food = null) {
             : "Add New Food Item";
 
 
-    // Food names.
+    // English name.
 
     mg("foodNameEn").value =
         food?.name_en || "";
 
+
+    // Russian name.
+
     mg("foodNameRu").value =
         food?.name_ru || "";
+
+
+    // Chinese name.
 
     mg("foodNameZh").value =
         food?.name_zh || "";
@@ -662,7 +1007,7 @@ function openFoodForm(food = null) {
         food?.price ?? "";
 
 
-    // Food category.
+    // Selected category.
 
     mg("foodCategory").value =
         food?.category_id || "";
@@ -676,10 +1021,11 @@ function openFoodForm(food = null) {
 
     // Collapse translation fields.
 
-    mg("translationDetails").open = false;
+    mg("translationDetails").open =
+        false;
 
 
-    // Preserve previously saved translations.
+    // Preserve existing translations.
 
     if (
 
@@ -691,6 +1037,7 @@ function openFoodForm(food = null) {
 
         translationSource =
             food.name_en.trim();
+
 
         translationMessage(
 
@@ -704,32 +1051,41 @@ function openFoodForm(food = null) {
 
         translationSource = "";
 
+
         translationMessage(
 
-            "Translations will be generated automatically when you save.",
+            "Translations will be generated automatically " +
+            "when you save.",
 
             true
 
         );
+
     }
 
 
-    // Display existing photo.
+    // Display existing food photo.
 
     const imageUrl =
         validImageUrl(food?.image_url);
 
+
     if (imageUrl) {
 
-        mg("photoPreview").src = imageUrl;
+        mg("photoPreview").src =
+            imageUrl;
 
-        mg("photoPreview").hidden = false;
+        mg("photoPreview").hidden =
+            false;
+
     }
 
 
-    // Display the food form.
+    // Open form.
 
-    mg("foodFormSection").hidden = false;
+    mg("foodFormSection").hidden =
+        false;
+
 
     mg("foodFormSection").scrollIntoView({
 
@@ -739,11 +1095,13 @@ function openFoodForm(food = null) {
 
     });
 
+
     mg("foodNameEn").focus({
 
         preventScroll: true
 
     });
+
 }
 
 
@@ -755,17 +1113,59 @@ function closeFoodForm() {
 
     mg("foodForm").reset();
 
+
     mg("foodId").value = "";
+
 
     translationSource = "";
 
+
     translationMessage("");
+
 
     clearPhotoPreview();
 
-    mg("translationDetails").open = false;
 
-    mg("foodFormSection").hidden = true;
+    mg("translationDetails").open =
+        false;
+
+
+    mg("foodFormSection").hidden =
+        true;
+
+}
+
+
+// =============================================
+// VALIDATE ENGLISH FOOD NAME
+// =============================================
+
+function validateFoodName(value) {
+
+    const text = value.trim();
+
+
+    if (
+
+        !text ||
+
+        text.length > 150 ||
+
+        new TextEncoder().encode(text).length > 500
+
+    ) {
+
+        throw new Error(
+
+            "Please enter a valid English food name."
+
+        );
+
+    }
+
+
+    return text;
+
 }
 
 
@@ -780,28 +1180,9 @@ async function generateTranslations(
 
     ensureCurrentManagement(ctx);
 
-    const text = englishName.trim();
 
-
-    // Validate the English food name.
-
-    if (
-
-        !text ||
-
-        text.length > 150 ||
-
-        new TextEncoder()
-            .encode(text).length > 500
-
-    ) {
-
-        throw new Error(
-
-            "Please enter a valid English food name."
-
-        );
-    }
+    const text =
+        validateFoodName(englishName);
 
 
     translationMessage(
@@ -812,6 +1193,7 @@ async function generateTranslations(
 
     );
 
+
     mg("translateButton").textContent =
         "Translating...";
 
@@ -819,9 +1201,8 @@ async function generateTranslations(
     try {
 
 
-        // Call the secure Supabase Edge Function.
-        // The Edge Function communicates with MyMemory.
-        // No Google Cloud API key is required.
+        // Call existing Supabase Edge Function.
+        // MyMemory does not require a Google API key.
 
         const { data, error } =
 
@@ -841,13 +1222,14 @@ async function generateTranslations(
                     }
 
                 }
+
             );
 
 
         ensureCurrentManagement(ctx);
 
 
-        // Handle Edge Function errors.
+        // Handle translation API errors.
 
         if (error) {
 
@@ -862,23 +1244,32 @@ async function generateTranslations(
                 const body =
                     await error.context.json();
 
+
                 if (
                     typeof body?.error === "string"
                 ) {
 
-                    errorText = body.error;
+                    errorText =
+                        body.error;
+
                 }
 
             } catch {
 
-                // Use the default error message.
+                // Keep the default error message.
+
             }
 
+
+            ensureCurrentManagement(ctx);
+
+
             throw new Error(errorText);
+
         }
 
 
-        // Validate translation response.
+        // Validate API response.
 
         if (
 
@@ -903,27 +1294,24 @@ async function generateTranslations(
                 "Invalid translation result received."
 
             );
+
         }
 
 
-        // Update Russian food name.
+        // Update translated food names.
 
         mg("foodNameRu").value =
             data.name_ru.trim();
 
 
-        // Update Chinese food name.
-
         mg("foodNameZh").value =
             data.name_zh.trim();
 
 
-        // Remember the English source name.
+        // Remember the translated English name.
 
         translationSource = text;
 
-
-        // Show success message.
 
         translationMessage(
 
@@ -945,30 +1333,38 @@ async function generateTranslations(
 
     } catch (error) {
 
+
         if (isCurrentManagement(ctx)) {
 
             translationMessage(
 
                 error.message ||
-
                 "Automatic translation failed."
 
             );
 
-            mg("translationDetails").open = true;
+
+            mg("translationDetails").open =
+                true;
+
         }
+
 
         throw error;
 
 
     } finally {
 
+
         if (isCurrentManagement(ctx)) {
 
             mg("translateButton").textContent =
                 "Generate Translations";
+
         }
+
     }
+
 }
 
 
@@ -979,13 +1375,13 @@ async function generateTranslations(
 mg("foodNameEn").addEventListener("input", () => {
 
     const currentEnglishName =
-
         mg("foodNameEn").value.trim();
 
 
     if (currentEnglishName !== translationSource) {
 
         translationSource = "";
+
 
         mg("foodNameRu").value = "";
 
@@ -994,17 +1390,20 @@ mg("foodNameEn").addEventListener("input", () => {
 
         translationMessage(
 
-            "Translations will be generated automatically when you save.",
+            "Translations will be generated automatically " +
+            "when you save.",
 
             true
 
         );
+
     }
+
 });
 
 
 // =============================================
-// ALLOW OPTIONAL MANUAL TRANSLATION CORRECTIONS
+// MANUAL TRANSLATION CORRECTIONS
 // =============================================
 
 function updateManualTranslationState() {
@@ -1012,8 +1411,10 @@ function updateManualTranslationState() {
     const englishName =
         mg("foodNameEn").value.trim();
 
+
     const russianName =
         mg("foodNameRu").value.trim();
+
 
     const chineseName =
         mg("foodNameZh").value.trim();
@@ -1029,7 +1430,9 @@ function updateManualTranslationState() {
 
     ) {
 
-        translationSource = englishName;
+        translationSource =
+            englishName;
+
 
         translationMessage(
 
@@ -1043,14 +1446,18 @@ function updateManualTranslationState() {
 
         translationSource = "";
 
+
         translationMessage(
 
-            "Missing translations will be generated when you save.",
+            "Missing translations will be generated " +
+            "when you save.",
 
             true
 
         );
+
     }
+
 }
 
 
@@ -1088,11 +1495,15 @@ mg("translateButton").addEventListener("click", () => {
 
         );
 
+
         ensureCurrentManagement(ctx);
 
-        mg("translationDetails").open = true;
+
+        mg("translationDetails").open =
+            true;
 
     });
+
 });
 
 
@@ -1109,6 +1520,7 @@ function validatePhoto(file) {
             "Please select a JPEG, PNG or WebP image."
 
         );
+
     }
 
 
@@ -1125,17 +1537,20 @@ function validatePhoto(file) {
             "Photo must be a valid image no larger than 5 MB."
 
         );
+
     }
+
 }
 
 
 // =============================================
-// UPLOAD FOOD PHOTO TO SUPABASE STORAGE
+// UPLOAD PHOTO TO SUPABASE STORAGE
 // =============================================
 
 async function uploadFoodPhoto(file, ctx) {
 
     ensureCurrentManagement(ctx);
+
 
     validatePhoto(file);
 
@@ -1162,7 +1577,7 @@ async function uploadFoodPhoto(file, ctx) {
         fileName;
 
 
-    // Upload the photo.
+    // Upload the image.
 
     const { error } = await db.storage
 
@@ -1183,6 +1598,7 @@ async function uploadFoodPhoto(file, ctx) {
                 upsert: false
 
             }
+
         );
 
 
@@ -1192,10 +1608,11 @@ async function uploadFoodPhoto(file, ctx) {
     if (error) {
 
         throw error;
+
     }
 
 
-    // Get the public image URL.
+    // Retrieve public image URL.
 
     const { data } = db.storage
 
@@ -1211,10 +1628,12 @@ async function uploadFoodPhoto(file, ctx) {
             "Unable to retrieve the uploaded image URL."
 
         );
+
     }
 
 
     return data.publicUrl;
+
 }
 
 
@@ -1238,7 +1657,9 @@ async function saveFood(event) {
 
 
         const nameEn =
-            mg("foodNameEn").value.trim();
+            validateFoodName(
+                mg("foodNameEn").value
+            );
 
 
         const categoryId =
@@ -1261,38 +1682,19 @@ async function saveFood(event) {
             mg("foodVisible").checked;
 
 
-        // Validate English food name.
+        // Validate food price.
 
         if (
 
-            !nameEn ||
-
-            nameEn.length > 150 ||
-
-            new TextEncoder()
-                .encode(nameEn).length > 500
-
-        ) {
-
-            throw new Error(
-
-                "Please enter a valid English food name."
-
-            );
-        }
-
-
-        // Validate price.
-
-        if (
-
-            !priceInput ||
+            priceInput === "" ||
 
             !Number.isFinite(price) ||
 
             price < 0 ||
 
-            price > 99999999.99
+            price > 99999999.99 ||
+
+            mg("foodPrice").validity.stepMismatch
 
         ) {
 
@@ -1301,10 +1703,11 @@ async function saveFood(event) {
                 "Please enter a valid price."
 
             );
+
         }
 
 
-        // Validate the selected category.
+        // Validate selected category.
 
         if (
 
@@ -1318,21 +1721,23 @@ async function saveFood(event) {
 
             throw new Error(
 
-                "Please select a category."
+                "Please select a valid category."
 
             );
+
         }
 
 
-        // Validate the photo before translating.
+        // Validate food photo before translating.
 
         if (file) {
 
             validatePhoto(file);
+
         }
 
 
-        // Verify an edited food item still exists.
+        // Verify the existing food item.
 
         if (
 
@@ -1351,6 +1756,7 @@ async function saveFood(event) {
                 "Food item not found."
 
             );
+
         }
 
 
@@ -1362,7 +1768,7 @@ async function saveFood(event) {
         // AUTOMATIC LANGUAGE TRANSLATION
         // =====================================
 
-        // Generate translations only when needed.
+        // Only generate translations when required.
 
         if (
 
@@ -1390,20 +1796,22 @@ async function saveFood(event) {
                 nameEn
 
             );
+
         }
 
 
         ensureCurrentManagement(ctx);
 
 
-        // Read generated or manually corrected names.
-
         const nameRu =
             mg("foodNameRu").value.trim();
+
 
         const nameZh =
             mg("foodNameZh").value.trim();
 
+
+        // Validate translated names.
 
         if (
 
@@ -1422,6 +1830,7 @@ async function saveFood(event) {
                 "Valid Russian and Chinese translations are required."
 
             );
+
         }
 
 
@@ -1431,25 +1840,32 @@ async function saveFood(event) {
 
         const payload = {
 
-            restaurant_id: ctx.restaurantId,
+            restaurant_id:
+                ctx.restaurantId,
 
-            category_id: categoryId,
+            category_id:
+                categoryId,
 
-            name_en: nameEn,
+            name_en:
+                nameEn,
 
-            name_ru: nameRu,
+            name_ru:
+                nameRu,
 
-            name_zh: nameZh,
+            name_zh:
+                nameZh,
 
-            price: price,
+            price:
+                price,
 
-            is_visible: isVisible
+            is_visible:
+                isVisible
 
         };
 
 
         // =====================================
-        // UPLOAD PHOTO IF SELECTED
+        // UPLOAD FOOD PHOTO
         // =====================================
 
         if (file) {
@@ -1462,6 +1878,7 @@ async function saveFood(event) {
 
             );
 
+
             payload.image_url =
 
                 await uploadFoodPhoto(
@@ -1471,6 +1888,7 @@ async function saveFood(event) {
                     ctx
 
                 );
+
         }
 
 
@@ -1522,7 +1940,7 @@ async function saveFood(event) {
         } else {
 
 
-            // Insert new food item.
+            // Create new food item.
 
             result = await db
 
@@ -1543,15 +1961,17 @@ async function saveFood(event) {
         if (result.error) {
 
             throw result.error;
+
         }
 
 
-        // Close form after successful saving.
+        // Close form after successful save.
 
         closeFoodForm();
 
 
-        // Refresh dashboard.
+        // Refresh food and category management.
+        // Category item counts are updated automatically.
 
         await refreshAfterSave(
 
@@ -1562,6 +1982,7 @@ async function saveFood(event) {
         );
 
     });
+
 }
 
 
@@ -1608,6 +2029,7 @@ function toggleFoodVisibility(food) {
         if (error) {
 
             throw error;
+
         }
 
 
@@ -1627,6 +2049,7 @@ function toggleFoodVisibility(food) {
         );
 
     });
+
 }
 
 
@@ -1642,7 +2065,11 @@ function deleteFood(food) {
 
         !activeRestaurant
 
-    ) return;
+    ) {
+
+        return;
+
+    }
 
 
     const confirmed = window.confirm(
@@ -1656,11 +2083,14 @@ function deleteFood(food) {
     );
 
 
-    if (!confirmed) return;
+    if (!confirmed) {
+
+        return;
+
+    }
 
 
     runManagementAction(async ctx => {
-
 
         const { error } = await db
 
@@ -1689,11 +2119,14 @@ function deleteFood(food) {
         if (error) {
 
             throw error;
+
         }
 
 
         closeFoodForm();
 
+
+        // Refresh category counts after deletion.
 
         await refreshAfterSave(
 
@@ -1704,11 +2137,13 @@ function deleteFood(food) {
         );
 
     });
+
 }
 
 
 // =============================================
 // RESET DASHBOARD AFTER LOGOUT
+// FOOD + CATEGORY MANAGEMENT RESET
 // =============================================
 
 function resetManagement() {
@@ -1719,7 +2154,7 @@ function resetManagement() {
     managementSession++;
 
 
-    // Clear loaded restaurant data.
+    // Clear loaded restaurant records.
 
     adminFoods = [];
 
@@ -1731,22 +2166,38 @@ function resetManagement() {
     closeFoodForm();
 
 
-    // Clear search.
+    // Clear food search.
 
     mg("adminSearch").value = "";
 
 
-    // Clear dashboard.
+    // Clear food category dropdown.
 
     renderCategoryOptions();
+
+
+    // Clear food list and statistics.
 
     renderAdminFoods();
 
 
-    // Reset buttons.
+    // Reset the category management system.
+
+    if (
+        typeof window.resetCategoryManagement === "function"
+    ) {
+
+        window.resetCategoryManagement();
+
+    }
+
+
+    // Reset shared busy state.
 
     setManagementBusy(false);
 
+
+    // Restore button text.
 
     mg("saveFoodButton").textContent =
         "Save Food Item";
@@ -1761,11 +2212,12 @@ function resetManagement() {
     managementMessage("");
 
     translationMessage("");
+
 }
 
 
 // =============================================
-// ADD FOOD BUTTON
+// ADD FOOD ITEM BUTTON
 // =============================================
 
 mg("addFoodButton").addEventListener("click", () => {
@@ -1779,12 +2231,14 @@ mg("addFoodButton").addEventListener("click", () => {
     ) {
 
         openFoodForm();
+
     }
+
 });
 
 
 // =============================================
-// CANCEL FOOD FORM BUTTON
+// CANCEL FOOD FORM
 // =============================================
 
 mg("cancelFoodButton").addEventListener("click", () => {
@@ -1794,7 +2248,9 @@ mg("cancelFoodButton").addEventListener("click", () => {
         closeFoodForm();
 
         managementMessage("");
+
     }
+
 });
 
 
@@ -1825,11 +2281,10 @@ mg("foodForm").addEventListener(
 
 
 // =============================================
-// PHOTO PREVIEW EVENT
+// FOOD PHOTO PREVIEW
 // =============================================
 
 mg("foodImage").addEventListener("change", event => {
-
 
     const file =
         event.target.files[0];
@@ -1841,34 +2296,36 @@ mg("foodImage").addEventListener("change", event => {
     try {
 
 
-        // Restore existing image if no file is selected.
+        // Restore current photo if no file selected.
 
         if (!file) {
 
             restoreExistingPhotoPreview();
 
             return;
+
         }
 
 
-        // Validate the selected file.
+        // Validate selected file.
 
         validatePhoto(file);
 
 
-        // Create temporary preview URL.
+        // Generate temporary preview URL.
 
         previewObjectUrl =
             URL.createObjectURL(file);
 
 
-        // Display the photo preview.
+        // Display selected image.
 
         mg("photoPreview").src =
             previewObjectUrl;
 
 
-        mg("photoPreview").hidden = false;
+        mg("photoPreview").hidden =
+            false;
 
 
         managementMessage("");
@@ -1877,10 +2334,12 @@ mg("foodImage").addEventListener("change", event => {
     } catch (error) {
 
 
-        // Clear invalid file.
+        // Remove invalid file selection.
 
         event.target.value = "";
 
+
+        // Restore previous food image.
 
         restoreExistingPhotoPreview();
 
@@ -1892,10 +2351,23 @@ mg("foodImage").addEventListener("change", event => {
             "Invalid photo selected."
 
         );
+
     }
+
 });
 
 
 // =============================================
-// END OF TAPEX FOOD MANAGEMENT SYSTEM
+// INITIALIZATION MESSAGE
+// =============================================
+
+console.info(
+
+    "TAPEX Food & Category Management System initialized."
+
+);
+
+
+// =============================================
+// END OF TAPEX MANAGEMENT SYSTEM
 // =============================================
