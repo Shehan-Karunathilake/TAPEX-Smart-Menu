@@ -1,4 +1,4 @@
-/* TAPEX — Admin dashboard, Step 08.7 */
+/* TAPEX — Admin dashboard, Step 08.8 */
 :root {
     color-scheme: dark;
     --bg:#061e30; --navy:#08283e; --surface:#14384c;
@@ -74,3 +74,19 @@ footer { color:var(--muted); text-align:center; margin-top:24px; font-size:12px;
     input:not([type=checkbox]),select,textarea { font-size:16px; }
 }
 @media(max-width:350px) { .form-actions { grid-template-columns:1fr; } }
+
+/* Advanced food management */
+.food-filter-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
+.filter-reset { margin-top:10px; }
+.description-box { margin:16px 0; padding:14px; border:1px solid #32d6a135; border-radius:10px; background:#32d6a108; }
+.description-box h3 { color:var(--green); }
+textarea { resize:vertical; min-height:100px; line-height:1.55; }
+textarea:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+.food-source { display:inline-block; margin:5px 0 0; padding:2px 7px; border:1px solid var(--line); border-radius:5px; color:var(--muted); font-size:11px; }
+.food-source.imported { color:var(--green); border-color:#32d6a140; }
+.food-pagination { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; margin:18px 0 0; }
+#foodPageLabel { color:var(--muted); font-size:13px; }
+#photoStatus { min-height:0; }
+#photoStatus:empty { display:none; }
+#discardNewPhoto { margin:6px 0; }
+@media(max-width:600px) { .food-filter-grid { grid-template-columns:1fr; } .description-box { padding:10px; } }
