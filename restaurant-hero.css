@@ -1,0 +1,80 @@
+/* TAPEX — Abey's Beach Restaurant photo header */
+.hero.tapex-photo-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 32px 16px 26px;
+    text-align: center;
+}
+.tapex-photo-hero > :not(.tapex-hero-slides) {
+    position: relative;
+    z-index: 1;
+}
+.tapex-hero-slides {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: #08283e;
+}
+.tapex-hero-slides img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0;
+    transition: opacity 850ms ease;
+}
+.tapex-hero-slides img.is-active { opacity: 1; }
+.tapex-hero-slides::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(6,30,48,.63), rgba(6,30,48,.75));
+}
+.tapex-photo-hero .brand { margin: 0; }
+.tapex-photo-hero .languages {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 0;
+}
+.tapex-photo-hero #reviewsSection {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+.tapex-photo-hero #reviewTitle { color: #e3edf0; margin: 0 0 10px; }
+.tapex-photo-hero .tapex-hero-pause {
+    background: #08283ecc;
+    color: #fff;
+    border: 1px solid #ffffff70;
+    border-radius: 20px;
+    font: inherit;
+    font-size: 12px;
+    min-height: 40px;
+    padding: 6px 14px;
+    cursor: pointer;
+}
+.tapex-photo-hero .tapex-hero-pause:focus-visible { outline: 2px solid #d8b976; outline-offset: 3px; }
+@media (max-width: 600px) {
+    .hero.tapex-photo-hero { min-height: 320px; padding: 20px 14px; gap: 14px; }
+    .tapex-photo-hero #restaurantName { font-size: clamp(26px, 8vw, 36px); line-height: 1.15; }
+    .tapex-photo-hero #reviewsSection .review-links { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tapex-hero-slides img { transition: none; }
+}
