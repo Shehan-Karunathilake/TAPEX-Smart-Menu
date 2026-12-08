@@ -1,9 +1,14 @@
-// TAPEX — Shared food/category management, Step 08.7
+// TAPEX — Shared food/category management, Step 08.8
 // Loaded before categories.js and admin.js. Existing auth remains in admin.js.
 const mg = id => document.getElementById(id);
 let adminFoods = [], adminCategories = [];
 let managementBusy = false, managementSession = 0;
 let previewObjectUrl = null;
+let foodPage = 1;
+const FOOD_PAGE_SIZE = 25;
+const importedFood = food => String(food.tapex_import_key || "").startsWith("abeys-owner-2026:");
+const foodFilterIds = ["foodSectionFilter","foodCategoryFilter","foodVisibilityFilter","foodPhotoFilter","foodSourceFilter"];
+
 const imageTypes = {"image/jpeg":"jpg", "image/png":"png", "image/webp":"webp"};
 const menuLabels = {main:"Main Menu", breakfast:"Breakfast Menu"};
 const categorySection = c => c.menu_section || "main";
@@ -33,8 +38,9 @@ function ensureCurrentManagement(ctx) {
 }
 function setManagementBusy(busy) {
     managementBusy = busy;
-    ["foodFields","categoryFields","addFoodButton","addCategoryButton","logoutButton","adminSearch","foodSectionFilter","categoryFilter"].forEach(id => { mg(id).disabled = busy; });
+    ["foodFields","categoryFields","addFoodButton","addCategoryButton","logoutButton","adminSearch","categoryFilter","clearFoodFilters",...foodFilterIds].forEach(id => { mg(id).disabled = busy; });
     document.querySelectorAll("#foodList button,#categoryList button").forEach(b => { b.disabled = busy; });
+    updateFoodPager();
 }
 async function runManagementAction(action, messageId = "managementMessage") {
     if (managementBusy || !activeRestaurant) return;
@@ -51,6 +57,7 @@ async function runManagementAction(action, messageId = "managementMessage") {
             mg("saveCategoryButton").textContent = "Save Category";
             mg("translateButton").textContent = "Generate Translations";
             mg("translateCategoryButton").textContent = "Generate Translations";
+            mg("translateDescriptionButton").textContent = "Translate Description";
         }
     }
 }
@@ -76,6 +83,7 @@ async function loadManagement(ctx) {
     adminCategories = categories;
     adminFoods = foods;
     renderCategoryOptions();
+    renderFoodCategoryFilter();
     renderAdminFoods();
     window.renderCategoryManagement();
 }
@@ -182,6 +190,108 @@ function createNameTranslator(ids) {
 }
 const foodTranslator = createNameTranslator({en:"foodNameEn",ru:"foodNameRu",zh:"foodNameZh",status:"translationStatus",button:"translateButton",details:"translationDetails",message:"foodMessage"});
 
+// Descriptions are optional. Preserve untouched imported text exactly.
+const descriptionIds = ["foodDescriptionEn","foodDescriptionRu","foodDescriptionZh"];
+const descriptionKeys = ["description_en","description_ru","description_zh"];
+let originalDescriptions = [null,null,null];
+let descriptionEnglishChanged = false;
+const descriptionStatus = (text,ok=false) => statusMessage("descriptionStatus",text,ok);
+function resetDescriptions(food) {
+    originalDescriptions = descriptionKeys.map(key => food?.[key] ?? null);
+    descriptionIds.forEach((id,i) => { mg(id).value = originalDescriptions[i] ?? ""; });
+    descriptionEnglishChanged = false;
+    mg("descriptionDetails").open = false;
+    descriptionStatus(food && originalDescriptions.some(Boolean) ? "Existing descriptions loaded." : "",true);
+}
+mg("foodDescriptionEn").addEventListener("input",() => {
+    descriptionEnglishChanged = true;
+    mg("foodDescriptionRu").value = "";
+    mg("foodDescriptionZh").value = "";
+    descriptionStatus("English changed. Translate again or enter both translations manually.",true);
+});
+async function translateDescription(ctx) {
+    ensureCurrentManagement(ctx);
+    const text = mg("foodDescriptionEn").value.trim();
+    if (!text) throw new Error("Enter an English description first.");
+    if (text.length > 150 || new TextEncoder().encode(text).length > 500) {
+        mg("descriptionDetails").open = true;
+        throw new Error("Description exceeds the current translation limit. Enter both translations manually.");
+    }
+    mg("translateDescriptionButton").textContent = "Translating...";
+    descriptionStatus("Generating description translations...",true);
+    try {
+        const {data,error} = await db.functions.invoke("translate-food",{body:{text,restaurant_id:ctx.restaurantId}});
+        ensureCurrentManagement(ctx);
+        if (error) {
+            let message = error.message || "Description translation failed.";
+            try { const body = await error.context.json(); if (typeof body?.error === "string") message = body.error; } catch {}
+            ensureCurrentManagement(ctx); throw new Error(message);
+        }
+        if (data?.name_en !== text || [data.name_ru,data.name_zh].some(v => typeof v !== "string" || !v.trim() || v.length > 500)) throw new Error("Invalid translation response. Please retry or translate manually.");
+        mg("foodDescriptionRu").value = data.name_ru.trim();
+        mg("foodDescriptionZh").value = data.name_zh.trim();
+        mg("descriptionDetails").open = true;
+        descriptionStatus("Translations generated. Review before saving.",true);
+    } catch (error) {
+        if (isCurrentManagement(ctx)) { descriptionStatus(error.message || "Translation failed."); mg("descriptionDetails").open = true; }
+        throw error;
+    } finally {
+        if (isCurrentManagement(ctx)) mg("translateDescriptionButton").textContent = "Translate Description";
+    }
+}
+mg("translateDescriptionButton").addEventListener("click",() => runManagementAction(async ctx => {
+    if (mg("foodDescriptionRu").value.trim() || mg("foodDescriptionZh").value.trim()) {
+        if (!window.confirm("Replace existing description translations with automatic translations?")) return;
+    }
+    await translateDescription(ctx);
+},"foodMessage"));
+async function descriptionValues(ctx) {
+    const raw = descriptionIds.map(id => mg(id).value);
+    // No update for unchanged descriptions, including NULL and older long descriptions.
+    if (raw.every((value,i) => value === (originalDescriptions[i] ?? ""))) return {};
+    const en = raw[0].trim();
+    if (!en && raw.slice(1).some(v => v.trim())) throw new Error("Enter an English description or clear all descriptions.");
+    if (!en && originalDescriptions.some(v => v?.trim()) && !window.confirm("Remove all descriptions for this item?")) return null;
+    if (en && (descriptionEnglishChanged || en !== (originalDescriptions[0] || "").trim()) && (!raw[1].trim() || !raw[2].trim())) {
+        if (raw[1].trim() || raw[2].trim()) {
+            mg("descriptionDetails").open = true;
+            throw new Error("Complete both manual description translations or use Translate Description.");
+        }
+        await translateDescription(ctx);
+    }
+    ensureCurrentManagement(ctx);
+    const values = descriptionIds.map(id => mg(id).value.trim());
+    if (values.some(v => v.length > 2000)) throw new Error("Descriptions must be 2000 characters or fewer.");
+    return Object.fromEntries(descriptionKeys.map((key,i) => [key,values[i] || null]));
+}
+let foodPageCount = 1;
+function updateFoodPager() {
+    mg("previousFoodPage").disabled = managementBusy || foodPage <= 1;
+    mg("nextFoodPage").disabled = managementBusy || foodPage >= foodPageCount;
+}
+function renderFoodCategoryFilter() {
+    const select = mg("foodCategoryFilter"), previous = select.value;
+    const all = node("option","","All categories"); all.value = "all";
+    select.replaceChildren(all);
+    for (const section of ["main","breakfast"]) {
+        if (mg("foodSectionFilter").value !== "all" && mg("foodSectionFilter").value !== section) continue;
+        const group = document.createElement("optgroup"); group.label = menuLabels[section];
+        adminCategories.filter(c => categorySection(c)===section).sort(byOrder).forEach(c => {
+            const option = node("option","",c.name_en); option.value=c.id; group.append(option);
+        });
+        if (group.children.length) select.append(group);
+    }
+    select.value = Array.from(select.options).some(o=>o.value===previous) ? previous : "all";
+}
+function clearFoodFilters() {
+    mg("adminSearch").value = "";
+    foodFilterIds.forEach(id => { mg(id).value="all"; });
+    foodPage=1; renderFoodCategoryFilter(); renderAdminFoods();
+}
+function nextFoodOrder(categoryId) {
+    return Math.min(2147483647,Math.max(0,...adminFoods.filter(f=>f.category_id===categoryId).map(f=>Number(f.sort_order)||0))+1);
+}
+
 function renderStatistics() {
     const visible = adminFoods.filter(f => f.is_visible).length;
     mg("totalItems").textContent = adminFoods.length;
@@ -207,13 +317,31 @@ function renderAdminFoods() {
     const list = mg("foodList"), q = normalizeAdmin(mg("adminSearch").value), section = mg("foodSectionFilter").value;
     list.replaceChildren();
     const cats = new Map(adminCategories.map(c => [c.id,c]));
+    const categoryId=mg("foodCategoryFilter").value, visibility=mg("foodVisibilityFilter").value;
+    const photoFilter=mg("foodPhotoFilter").value, source=mg("foodSourceFilter").value;
     const filtered = adminFoods.filter(f => {
         const c = cats.get(f.category_id);
         return (section === "all" || (c && categorySection(c) === section)) &&
-            [f.name_en,f.name_ru,f.name_zh,c?.name_en,c?.name_ru,c?.name_zh].some(v => normalizeAdmin(v).includes(q));
+            (categoryId === "all" || f.category_id === categoryId) &&
+            (visibility === "all" || (visibility === "visible") === !!f.is_visible) &&
+            (photoFilter === "all" || (photoFilter === "with") === !!validImageUrl(f.image_url)) &&
+            (source === "all" || (source === "imported") === importedFood(f)) &&
+            [f.name_en,f.name_ru,f.name_zh,f.description_en,f.description_ru,f.description_zh,c?.name_en,c?.name_ru,c?.name_zh].some(v => normalizeAdmin(v).includes(q));
     });
+    filtered.sort((a,b)=> {
+        const ca=cats.get(a.category_id), cb=cats.get(b.category_id);
+        const sectionOrder = Number(categorySection(ca||{})==="breakfast")-Number(categorySection(cb||{})==="breakfast");
+        return sectionOrder || (ca && cb ? byOrder(ca,cb) : 0) || byOrder(a,b);
+    });
+    foodPageCount = Math.max(1,Math.ceil(filtered.length/FOOD_PAGE_SIZE));
+    foodPage = Math.min(Math.max(1,foodPage),foodPageCount);
+    const start=(foodPage-1)*FOOD_PAGE_SIZE;
+    mg("foodResultCount").textContent = filtered.length ? `Showing ${start+1}–${Math.min(start+FOOD_PAGE_SIZE,filtered.length)} of ${filtered.length} matching items (${adminFoods.length} total)` : `0 matching items (${adminFoods.length} total)`;
+    mg("foodPagination").hidden=foodPageCount<=1;
+    mg("foodPageLabel").textContent=`Page ${foodPage} of ${foodPageCount}`;
+    updateFoodPager();
     if (!filtered.length) { list.append(node("p","helper-text","No food items found.")); return; }
-    for (const food of filtered) {
+    for (const food of filtered.slice(start,start+FOOD_PAGE_SIZE)) {
         const card = node("article","admin-food-card"), c = cats.get(food.category_id);
         const placeholder = () => node("div","admin-food-photo photo-placeholder","No photo");
         let photo = placeholder();
@@ -224,6 +352,9 @@ function renderAdminFoods() {
         }
         const info = node("div","admin-food-info");
         info.append(node("h3","",food.name_en),node("p","",`${menuLabels[categorySection(c || {})]} · ${c?.name_en || "Unknown category"}`),node("strong","",priceText(food.price)),node("span","visibility-label"+(food.is_visible?" visible":""),food.is_visible?"Visible":"Hidden"));
+        if (food.description_en) info.append(node("p","",food.description_en));
+        info.append(node("p","",`Display order: ${food.sort_order}`));
+        info.append(node("span","food-source"+(importedFood(food)?" imported":""),importedFood(food)?"Owner menu import":"Other item"));
         const actions = node("div","food-actions");
         actions.append(createActionButton("Edit","secondary-btn",() => openFoodForm(food)),createActionButton(food.is_visible?"Hide":"Show","secondary-btn",() => toggleFoodVisibility(food)),createActionButton("Delete","delete-btn",() => deleteFood(food)));
         card.append(photo,info,actions); list.append(card);
@@ -235,8 +366,13 @@ function clearPhotoPreview() {
 }
 function restoreExistingPhotoPreview() {
     clearPhotoPreview();
-    const url = validImageUrl(adminFoods.find(f => f.id === mg("foodId").value)?.image_url);
-    if (url) { mg("photoPreview").src = url; mg("photoPreview").hidden = false; }
+    mg("discardNewPhoto").hidden=true;
+    const existing=adminFoods.find(f=>f.id===mg("foodId").value);
+    const url=validImageUrl(existing?.image_url);
+    mg("removePhotoLabel").hidden=!existing?.image_url;
+    const remove=mg("removeFoodPhoto").checked;
+    if (url && !remove) { mg("photoPreview").src=url; mg("photoPreview").hidden=false; }
+    mg("photoStatus").textContent=remove ? "Photo will be removed from this item when saved." : url ? "Current photo will be kept unless replaced." : "No current photo.";
 }
 function openFoodForm(food = null) {
     if (!mayOpenEditor("foodMessage")) return;
@@ -244,7 +380,10 @@ function openFoodForm(food = null) {
     mg("foodForm").reset(); clearPhotoPreview(); foodTranslator.reset(food);
     mg("foodId").value = food?.id || "";
     mg("formTitle").textContent = food ? "Edit Food Item" : "Add New Food Item";
-    mg("foodCategory").value = food?.category_id || "";
+    const suggested = mg("foodCategoryFilter").value;
+    mg("foodCategory").value = food?.category_id || (suggested!=="all" ? suggested : "");
+    mg("foodSortOrder").value = food?.sort_order ?? nextFoodOrder(mg("foodCategory").value);
+    resetDescriptions(food);
     mg("foodPrice").value = food?.price ?? "";
     mg("foodVisible").checked = food?.is_visible ?? false;
     restoreExistingPhotoPreview(); statusMessage("foodMessage","");
@@ -252,7 +391,9 @@ function openFoodForm(food = null) {
     mg("foodFormSection").scrollIntoView({block:"start"}); mg("foodNameEn").focus({preventScroll:true});
 }
 function closeFoodForm() {
-    mg("foodForm").reset(); mg("foodId").value = ""; foodTranslator.reset(null); clearPhotoPreview(); mg("foodFormSection").hidden = true;
+    mg("foodForm").reset(); mg("foodId").value = ""; foodTranslator.reset(null); resetDescriptions(null); clearPhotoPreview();
+    mg("discardNewPhoto").hidden=true; mg("removePhotoLabel").hidden=true; mg("photoStatus").textContent="";
+    mg("foodFormSection").hidden = true;
 }
 function validatePhoto(file) {
     if (!Object.hasOwn(imageTypes,file.type) || !file.size || file.size > 5*1024*1024) throw new Error("Choose a JPEG, PNG or WebP image up to 5 MB.");
@@ -275,13 +416,24 @@ function saveFood(event) {
         if (!adminCategories.some(c => c.id === category_id)) throw new Error("Select a valid category.");
         if (id && !adminFoods.some(f => f.id === id)) throw new Error("Food item not found. Reload the dashboard.");
         if (file) validatePhoto(file);
+        const orderRaw=mg("foodSortOrder").value, sort_order=Number(orderRaw);
+        if (!orderRaw || !Number.isInteger(sort_order) || sort_order<0 || sort_order>2147483647) throw new Error("Enter a valid non-negative display order.");
+        const existing=adminFoods.find(f=>f.id===id);
+        const visible=mg("foodVisible").checked;
+        if (visible && !existing?.is_visible && !window.confirm("Make this item visible on the customer menu?")) return;
+        const remove=mg("removeFoodPhoto").checked;
+        if (remove && file) throw new Error("Choose either replacement or removal, not both.");
         mg("saveFoodButton").textContent = "Saving...";
+        const descriptions=await descriptionValues(ctx);
+        if (descriptions===null) return;
+        ensureCurrentManagement(ctx);
         const names = await foodTranslator.values(ctx);
         ensureCurrentManagement(ctx);
-        const payload = {...names,category_id,price,is_visible:mg("foodVisible").checked};
+        const payload = {...names,...descriptions,category_id,price,sort_order,is_visible:visible};
+        if (remove) payload.image_url=null;
         if (file) payload.image_url = await uploadFoodPhoto(file,ctx);
         ensureCurrentManagement(ctx);
-        // Descriptions, import keys, sort order and unchanged photos are deliberately not overwritten.
+        // Import keys and unchanged descriptions/photos are deliberately not overwritten.
         const result = id ? await db.from("menu_items").update(payload).eq("id",id).eq("restaurant_id",ctx.restaurantId).select("id").single()
             : await db.from("menu_items").insert({...payload,restaurant_id:ctx.restaurantId}).select("id").single();
         ensureCurrentManagement(ctx); if (result.error) throw result.error;
@@ -307,20 +459,38 @@ function deleteFood(food) {
 }
 function resetManagement() {
     managementSession++; adminFoods = []; adminCategories = [];
-    closeFoodForm(); mg("adminSearch").value = ""; mg("foodSectionFilter").value = "all";
-    renderCategoryOptions(); renderAdminFoods(); window.resetCategoryManagement();
+    closeFoodForm(); clearFoodFilters();
+    renderCategoryOptions(); window.resetCategoryManagement();
     setManagementBusy(false); managementMessage(""); statusMessage("foodMessage","");
     mg("saveFoodButton").textContent="Save Food Item"; mg("translateButton").textContent="Generate Translations";
 }
 mg("addFoodButton").addEventListener("click",() => openFoodForm());
 mg("cancelFoodButton").addEventListener("click",() => { if (!managementBusy) { closeFoodForm(); statusMessage("foodMessage",""); } });
-mg("adminSearch").addEventListener("input",renderAdminFoods);
-mg("foodSectionFilter").addEventListener("change",renderAdminFoods);
+mg("adminSearch").addEventListener("input",()=>{foodPage=1;renderAdminFoods();});
+foodFilterIds.forEach(id=>mg(id).addEventListener("change",()=>{
+    foodPage=1;
+    if(id==="foodSectionFilter") renderFoodCategoryFilter();
+    renderAdminFoods();
+}));
+mg("clearFoodFilters").addEventListener("click",clearFoodFilters);
+mg("previousFoodPage").addEventListener("click",()=>{if(!managementBusy && foodPage>1){foodPage--;renderAdminFoods();mg("foodResultCount").scrollIntoView({block:"start"});}});
+mg("nextFoodPage").addEventListener("click",()=>{if(!managementBusy && foodPage<foodPageCount){foodPage++;renderAdminFoods();mg("foodResultCount").scrollIntoView({block:"start"});}});
+mg("foodCategory").addEventListener("change",()=>{if(!mg("foodId").value) mg("foodSortOrder").value=nextFoodOrder(mg("foodCategory").value);});
 mg("foodForm").addEventListener("submit",saveFood);
 mg("foodImage").addEventListener("change",event => {
-    const file = event.target.files[0]; clearPhotoPreview();
+    const file=event.target.files[0]; clearPhotoPreview();
     if (!file) { restoreExistingPhotoPreview(); return; }
-    try { validatePhoto(file); previewObjectUrl = URL.createObjectURL(file); mg("photoPreview").src = previewObjectUrl; mg("photoPreview").hidden = false; statusMessage("foodMessage",""); }
-    catch (error) { event.target.value = ""; restoreExistingPhotoPreview(); statusMessage("foodMessage",error.message); }
+    try {
+        validatePhoto(file);
+        mg("removeFoodPhoto").checked=false;
+        previewObjectUrl=URL.createObjectURL(file);
+        mg("photoPreview").src=previewObjectUrl; mg("photoPreview").hidden=false;
+        mg("discardNewPhoto").hidden=false;
+        mg("photoStatus").textContent="New photo selected. Save to upload.";
+        statusMessage("foodMessage","");
+    } catch(error) { event.target.value=""; restoreExistingPhotoPreview(); statusMessage("foodMessage",error.message); }
 });
-console.info("TAPEX Food Management initialized.");
+mg("discardNewPhoto").addEventListener("click",()=>{mg("foodImage").value="";restoreExistingPhotoPreview();});
+mg("removeFoodPhoto").addEventListener("change",()=>{if(mg("removeFoodPhoto").checked) mg("foodImage").value="";restoreExistingPhotoPreview();});
+mg("photoPreview").addEventListener("error",()=>{mg("photoPreview").hidden=true;mg("photoStatus").textContent="Preview unavailable. Check the photo before saving.";});
+console.info("TAPEX Advanced Food Management initialized.");
