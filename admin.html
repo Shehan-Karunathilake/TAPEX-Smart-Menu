@@ -94,8 +94,15 @@
             <div class="filter-row">
                 <label for="foodSectionFilter">Menu section</label>
                 <select id="foodSectionFilter"><option value="all">All menus</option><option value="main">Main Menu</option><option value="breakfast">Breakfast Menu</option></select>
+                <div class="food-filter-grid">
+                    <div><label for="foodCategoryFilter">Category</label><select id="foodCategoryFilter"><option value="all">All categories</option></select></div>
+                    <div><label for="foodVisibilityFilter">Visibility</label><select id="foodVisibilityFilter"><option value="all">All items</option><option value="visible">Visible</option><option value="hidden">Hidden</option></select></div>
+                    <div><label for="foodPhotoFilter">Photo</label><select id="foodPhotoFilter"><option value="all">All photos</option><option value="with">Has photo URL</option><option value="without">No photo URL</option></select></div>
+                    <div><label for="foodSourceFilter">Source</label><select id="foodSourceFilter"><option value="all">All sources</option><option value="imported">Owner menu import</option><option value="other">Other items</option></select></div>
+                </div>
                 <label for="adminSearch">Search food items</label>
-                <input id="adminSearch" type="search" placeholder="Search name or category..." autocomplete="off">
+                <input id="adminSearch" type="search" placeholder="Search name, category or description..." autocomplete="off">
+                <button id="clearFoodFilters" type="button" class="secondary-btn filter-reset">Clear filters</button>
             </div>
             <p id="foodMessage" class="status" role="status" aria-live="polite"></p>
             <section id="foodFormSection" class="editor-panel" hidden>
@@ -116,21 +123,48 @@
                                 <label for="foodNameZh">Simplified Chinese</label><input id="foodNameZh" lang="zh-CN" maxlength="500">
                             </details>
                         </div>
+                        <div class="description-box">
+                            <h3>Food Descriptions (Optional)</h3>
+                            <label for="foodDescriptionEn">English description</label>
+                            <textarea id="foodDescriptionEn" rows="4" maxlength="2000" placeholder="Ingredients, accompaniments or serving details"></textarea>
+                            <p class="helper-text">Automatic translation supports up to 150 characters and 500 UTF-8 bytes. Longer text can be translated manually. Changing English clears previous description translations.</p>
+                            <button id="translateDescriptionButton" type="button" class="secondary-btn">Translate Description</button>
+                            <p id="descriptionStatus" class="status" role="status" aria-live="polite"></p>
+                            <details id="descriptionDetails">
+                                <summary>View or edit description translations</summary>
+                                <label for="foodDescriptionRu">Russian description</label>
+                                <textarea id="foodDescriptionRu" lang="ru" rows="4" maxlength="2000"></textarea>
+                                <label for="foodDescriptionZh">Simplified Chinese description</label>
+                                <textarea id="foodDescriptionZh" lang="zh-CN" rows="4" maxlength="2000"></textarea>
+                            </details>
+                        </div>
                         <label for="foodCategory">Category *</label>
                         <select id="foodCategory" required></select>
                         <label for="foodPrice">Price (LKR) *</label>
                         <input id="foodPrice" type="number" min="0" max="99999999.99" step="0.01" required>
+                        <label for="foodSortOrder">Display order *</label>
+                        <input id="foodSortOrder" type="number" min="0" max="2147483647" step="1" required>
+                        <p class="helper-text">Smaller numbers appear first within this category.</p>
                         <label for="foodImage">Food photo (Maximum 5 MB)</label>
                         <input id="foodImage" type="file" accept="image/jpeg,image/png,image/webp">
                         <p class="helper-text">JPEG, PNG or WebP. Existing photo is kept unless replaced.</p>
                         <img id="photoPreview" class="photo-preview" alt="Food photo preview" hidden>
+                        <button id="discardNewPhoto" type="button" class="secondary-btn" hidden>Cancel selected photo</button>
+                        <label id="removePhotoLabel" class="checkbox-label" hidden><input id="removeFoodPhoto" type="checkbox"> Remove current photo when saving</label>
+                        <p id="photoStatus" class="helper-text" role="status" aria-live="polite"></p>
                         <label class="checkbox-label" for="foodVisible"><input id="foodVisible" type="checkbox"> Show on customer menu</label>
                         <p class="helper-text">New food items start hidden until you choose to show them.</p>
                         <div class="form-actions"><button id="saveFoodButton" type="submit">Save Food Item</button><button id="cancelFoodButton" type="button" class="secondary-btn">Cancel</button></div>
                     </fieldset>
                 </form>
             </section>
+            <p id="foodResultCount" class="helper-text" role="status" aria-live="polite"></p>
             <div id="foodList"></div>
+            <div id="foodPagination" class="food-pagination" hidden>
+                <button id="previousFoodPage" class="secondary-btn" type="button">Previous</button>
+                <span id="foodPageLabel" aria-live="polite"></span>
+                <button id="nextFoodPage" class="secondary-btn" type="button">Next</button>
+            </div>
         </section>
     </section>
     <p id="message" class="status" role="status" aria-live="polite">Checking session...</p>
