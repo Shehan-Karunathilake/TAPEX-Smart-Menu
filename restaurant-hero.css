@@ -1,4 +1,4 @@
-/* TAPEX — Abey's Beach Restaurant photo header */
+/* TAPEX — restored full-width photo background, enhanced photo set */
 .hero.tapex-photo-hero {
     position: relative;
     isolation: isolate;
@@ -39,7 +39,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(6,30,48,.63), rgba(6,30,48,.75));
+    background: linear-gradient(180deg, rgba(6,30,48,.53), rgba(6,30,48,.69));
 }
 .tapex-photo-hero .brand { margin: 0; }
 .tapex-photo-hero .languages {
@@ -78,3 +78,6 @@
 @media (prefers-reduced-motion: reduce) {
     .tapex-hero-slides img { transition: none; }
 }
+
+/* Keep the slideshow invisible when no image can be loaded. */
+.tapex-photo-hero [hidden] { display: none !important; }
