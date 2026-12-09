@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="admin.css">
     <link rel="stylesheet" href="categories.css">
     <link rel="stylesheet" href="settings.css">
+    <link rel="stylesheet" href="admin-reviews.css">
 </head>
 <body>
 <main class="admin-container">
@@ -45,7 +46,7 @@
             <div class="stat-card"><span>Hidden Items</span><h2 id="hiddenItems">0</h2></div>
         </div>
         <nav class="admin-nav" aria-label="Management sections">
-            <a href="#categoryPanel">Categories</a><a href="#foodPanel">Food Items</a><a href="#settingsPanel">Restaurant Settings</a>
+            <a href="#categoryPanel">Categories</a><a href="#foodPanel">Food Items</a><a href="#settingsPanel">Restaurant Settings</a><a href="#reviewPanel">Guest Reviews</a>
         </nav>
         <p id="managementMessage" class="status" role="status" aria-live="polite"></p>
         <section id="categoryPanel" class="management-panel">
@@ -221,6 +222,53 @@
                 </fieldset>
             </form>
         </section>
+        <section id="reviewPanel" class="management-panel" aria-labelledby="reviewPanelTitle">
+            <div class="section-heading">
+                <div><h2 id="reviewPanelTitle">Manage Guest Reviews</h2><p class="helper-text">Manage permitted copies of genuine Google reviews. Changes apply to the TAPEX website only.</p></div>
+                <button id="addReviewButton" type="button" disabled>+ Add Review</button>
+            </div>
+            <div class="review-admin-stats" aria-label="Review counts">
+                <div><span>Total reviews</span><strong id="totalReviews">—</strong></div>
+                <div><span>Eligible to display</span><strong id="visibleReviews">—</strong></div>
+                <div><span>Hidden / not eligible</span><strong id="hiddenReviews">—</strong></div>
+            </div>
+            <p class="helper-text">The existing customer carousel displays up to 12 eligible reviews, ordered by display order. Restaurant publication must also be enabled.</p>
+            <div class="review-admin-filters">
+                <div><label for="reviewSearch">Search reviews</label><input id="reviewSearch" type="search" placeholder="Search reviewer or review text..." autocomplete="off"></div>
+                <div><label for="reviewFilter">Visibility / consent</label><select id="reviewFilter"><option value="all">All reviews</option><option value="visible">Eligible to display</option><option value="hidden">Hidden / not eligible</option><option value="pending">Consent not confirmed</option></select></div>
+            </div>
+            <button id="reloadReviewsButton" class="secondary-btn filter-reset" type="button">Refresh Reviews</button>
+            <p id="reviewAdminMessage" class="status" role="status" aria-live="polite"></p>
+            <section id="reviewFormSection" class="editor-panel" hidden>
+                <h3 id="reviewFormTitle">Add Review</h3>
+                <form id="reviewForm" method="post">
+                    <input id="reviewId" type="hidden">
+                    <fieldset id="reviewFields">
+                        <p class="helper-text">Use the original review text, author name and rating. Correct transcription errors only; do not change the reviewer's meaning.</p>
+                        <label for="reviewAuthorInput">Reviewer name *</label>
+                        <input id="reviewAuthorInput" maxlength="200" required>
+                        <label for="reviewTextInput">Original review text *</label>
+                        <textarea id="reviewTextInput" rows="6" maxlength="10000" required></textarea>
+                        <label for="reviewRatingInput">Original star rating *</label>
+                        <select id="reviewRatingInput" required><option value="">Select actual rating</option><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select>
+                        <label for="reviewUrlInput">Original Google review link (optional)</label>
+                        <input id="reviewUrlInput" type="url" maxlength="2048" placeholder="https://maps.app.goo.gl/...">
+                        <label for="reviewOrderInput">Display order *</label>
+                        <input id="reviewOrderInput" type="number" min="-2147483648" max="2147483647" step="1" required>
+                        <p class="helper-text">Smaller numbers appear first.</p>
+                        <div class="review-consent-box">
+                            <label class="checkbox-label"><input id="reviewConsentInput" type="checkbox"> I confirm permission to republish this review and reviewer name on this website.</label>
+                            <p class="helper-text">Do not tick this merely because a review is public. Removing consent also hides the review.</p>
+                            <label class="checkbox-label"><input id="reviewVisibleInput" type="checkbox"> Show on customer website</label>
+                            <p id="reviewVisibilityHelp" class="helper-text">Confirm permission before enabling visibility.</p>
+                        </div>
+                        <div class="form-actions"><button id="saveReviewButton" type="submit">Save Review</button><button id="cancelReviewButton" type="button" class="secondary-btn">Cancel</button></div>
+                    </fieldset>
+                </form>
+            </section>
+            <p id="reviewResultCount" class="helper-text"></p>
+            <div id="adminReviewList"></div>
+        </section>
     </section>
     <p id="message" class="status" role="status" aria-live="polite">Checking session...</p>
     <footer>Powered by TAPEX Smart Menu Pro</footer>
@@ -230,6 +278,7 @@
 <script src="management.js"></script>
 <script src="categories.js"></script>
 <script src="settings.js"></script>
+<script src="admin-reviews.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>
