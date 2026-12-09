@@ -1,8 +1,8 @@
 // TAPEX — Abey's Beach Restaurant actual-photo slideshow
-// Load after reviews.js. Does not access or change Supabase.
+// Load after reviews.js. Cover URL is supplied by script.js.
 (() => {
     const INTERVAL = 6000;
-    const photos = [
+    const originalPhotos = [
         'assets/abeys/hero/beach-seating.jpg',
         'assets/abeys/hero/sunset.jpg',
         'assets/abeys/hero/evening-restaurant.jpg',
@@ -39,6 +39,7 @@
         let timer = null;
         let index = 0;
         let slides = [];
+        let generation = 0;
         function updateLabel() {
             const lang = document.documentElement.lang.toLowerCase().split('-')[0];
             button.textContent = (labels[lang] || labels.en)[paused ? 1 : 0];
@@ -71,30 +72,37 @@
             attributes: true, attributeFilter: ['lang']
         });
         updateLabel();
-        // Failed images never become active; retain the original header as fallback.
-        const pending = photos.map((path, i) => new Promise(resolve => {
-            const img = document.createElement('img');
-            img.alt = '';
-            img.decoding = 'async';
-            if (i === 0) img.fetchPriority = 'high';
-            img.onload = () => resolve(img);
-            img.onerror = () => resolve(null);
-            img.src = path;
-        }));
-        Promise.all(pending).then(results => {
-            slides = results.filter(Boolean);
-            if (!slides.length) {
-                layers.remove();
-                button.remove();
-                console.warn('TAPEX: no restaurant header images could be loaded.');
-                return;
-            }
-            layers.append(...slides);
-            show(0);
-            button.hidden = slides.length < 2;
-            restart();
-            console.info('TAPEX restaurant photos loaded:', slides.length);
+        // Reload the slideshow when the published restaurant cover arrives.
+        // Keep the original photos, and never activate failed images.
+        function loadPhotos() {
+            const current = ++generation;
+            clearInterval(timer);
+            timer = null;
+            const cover = hero.dataset.restaurantCover;
+            const photos = [...new Set([...(cover ? [cover] : []), ...originalPhotos])];
+            const pending = photos.map((path, i) => new Promise(resolve => {
+                const img = document.createElement('img');
+                img.alt = '';
+                img.decoding = 'async';
+                if (i === 0) img.fetchPriority = 'high';
+                img.onload = () => resolve(img);
+                img.onerror = () => resolve(null);
+                img.src = path;
+            }));
+            Promise.all(pending).then(results => {
+                if (current !== generation) return;
+                slides = results.filter(Boolean);
+                layers.replaceChildren(...slides);
+                index = 0;
+                show(index);
+                button.hidden = slides.length < 2;
+                restart();
+            });
+        }
+        new MutationObserver(loadPhotos).observe(hero, {
+            attributes: true, attributeFilter: ['data-restaurant-cover']
         });
+        loadPhotos();
     }
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initialize, { once: true });
