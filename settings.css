@@ -1,0 +1,13 @@
+/* TAPEX — Restaurant settings and branding, Step 08.9 */
+.settings-media-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:18px 0; }
+.settings-media,.settings-publication { min-width:0; padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--navy); }
+.settings-media h3,.settings-subheading,.settings-publication h3 { color:var(--green); }
+.settings-logo-preview,.settings-cover-preview { display:block; max-width:100%; margin:12px 0; border:1px solid var(--line); border-radius:10px; background:var(--bg); }
+.settings-logo-preview { width:128px; aspect-ratio:1; object-fit:contain; }
+.settings-cover-preview { width:100%; aspect-ratio:16/9; object-fit:cover; }
+.settings-media input[type=file] { font-size:14px; }
+.settings-subheading,.settings-publication { margin-top:22px; }
+#settingsForm { margin-bottom:0; }
+#settingsForm .checkbox-label { align-items:flex-start; }
+#settingsForm .checkbox-label input { margin-top:3px; }
+@media(max-width:700px) { .settings-media-grid { grid-template-columns:1fr; } }
