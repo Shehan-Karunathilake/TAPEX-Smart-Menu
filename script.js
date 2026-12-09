@@ -1,4 +1,4 @@
-// TAPEX SMART MENU PRO — Customer Digital Menu v3.0
+// TAPEX SMART MENU PRO — Customer Digital Menu v3.3 — Step 08.12
 // Abey's Beach Restaurant | Supabase | EN / RU / ZH
 // Load after supabase.js, before reviews.js and restaurant-hero.js.
 
@@ -35,7 +35,10 @@
             menuGroup: "Select menu",
             categoryGroup: "Food categories",
             foodGroup: "Restaurant food menu",
-            logo: "Restaurant logo"
+            logo: "Restaurant logo",
+            viewMenu: "View Menu",
+            backToMenu: "Back to menu",
+            itemCount: "items"
         },
         ru: {
             welcome: "ДОБРО ПОЖАЛОВАТЬ В",
@@ -61,7 +64,10 @@
             menuGroup: "Выбор меню",
             categoryGroup: "Категории блюд",
             foodGroup: "Меню ресторана",
-            logo: "Логотип ресторана"
+            logo: "Логотип ресторана",
+            viewMenu: "Посмотреть меню",
+            backToMenu: "К меню",
+            itemCount: "позиций"
         },
         zh: {
             welcome: "欢迎来到",
@@ -87,7 +93,10 @@
             menuGroup: "选择菜单",
             categoryGroup: "菜品分类",
             foodGroup: "餐厅菜单",
-            logo: "餐厅标志"
+            logo: "餐厅标志",
+            viewMenu: "查看菜单",
+            backToMenu: "返回菜单",
+            itemCount: "道菜品"
         }
     };
 
@@ -157,7 +166,9 @@
         // The uploaded cover is also passed to the slideshow.
         const cover = safeUrl(restaurant.cover_url);
         const hero = document.querySelector(".hero");
-        if (hero) hero.dataset.restaurantCover = cover || "";
+        if (hero && (hero.dataset.restaurantCover || "") !== (cover || "")) {
+            hero.dataset.restaurantCover = cover || "";
+        }
         if (hero && cover) {
             hero.style.backgroundImage =
                 `linear-gradient(rgba(6,30,48,.60), rgba(6,30,48,.78)), url(${JSON.stringify(cover)})`;
@@ -185,6 +196,8 @@
         $("tripadvisorLink").textContent = labels.tripadvisor;
         $("whatsappLink").textContent = labels.contact;
         $("currencyNote").textContent = labels.currency;
+        $("viewMenuLink").textContent = `${labels.viewMenu} ↓`;
+        $("backToMenuLink").textContent = `${labels.backToMenu} ↑`;
         $("restaurantLogo").alt = labels.logo;
         $("menuSectionTabs").setAttribute("aria-label", labels.menuGroup);
         $("categories").setAttribute("aria-label", labels.categoryGroup);
@@ -209,6 +222,8 @@
 
     function renderMenuTabs() {
         $("menuSectionTabs").hidden = state !== "ready";
+        $("viewMenuLink").hidden = state !== "ready";
+        $("backToMenuLink").hidden = state !== "ready";
         document.querySelectorAll("[data-menu-section]").forEach(button => {
             const active = button.dataset.menuSection === selectedSection;
             button.classList.toggle("active", active);
@@ -222,6 +237,13 @@
             button.classList.toggle("active", active);
             button.setAttribute("aria-pressed", String(active));
         });
+    }
+
+    function returnToMenuIfScrolled() {
+        const start = $("menuStart");
+        if (start.getBoundingClientRect().top < -20) {
+            start.scrollIntoView({ block: "start", behavior: "instant" });
+        }
     }
 
     function renderCategories() {
@@ -243,6 +265,7 @@
                 selectedCategory = id;
                 updateCategoryButtons();
                 renderFoods();
+                returnToMenuIfScrolled();
             });
             nav.append(button);
         }
@@ -257,27 +280,24 @@
         const name = localized(food);
         const description = localized(food, "description");
 
-        const photo = document.createElement("div");
-        photo.className = "food-photo";
-
-        function showPlaceholder() {
-            const placeholder = document.createElement("div");
-            placeholder.className = "food-placeholder";
-            placeholder.textContent = t().photo;
-            photo.replaceChildren(placeholder);
-        }
-
+        // No image URL? Render a compact text card without a placeholder.
         const imageUrl = safeUrl(food.image_url);
         if (imageUrl) {
+            const photo = document.createElement("div");
+            photo.className = "food-photo";
             const img = document.createElement("img");
             img.alt = name;
             img.loading = "lazy";
             img.decoding = "async";
-            img.addEventListener("error", showPlaceholder, { once: true });
+            img.addEventListener("error", () => {
+                photo.remove();
+                card.classList.add("no-image");
+            }, { once: true });
             photo.append(img);
+            card.append(photo);
             img.src = imageUrl;
         } else {
-            showPlaceholder();
+            card.classList.add("no-image");
         }
 
         const info = document.createElement("div");
@@ -298,7 +318,7 @@
         price.className = "food-price";
         price.textContent = `LKR ${priceFormatter.format(Number(food.price))}`;
         info.append(price);
-        card.append(photo, info);
+        card.append(info);
         return card;
     }
 
@@ -319,6 +339,7 @@
         status.classList.toggle("is-error", state === "error");
         grid.setAttribute("aria-busy", String(state === "loading"));
         $("currencyNote").hidden = true;
+        $("menuCount").hidden = true;
 
         if (state !== "ready") {
             status.textContent = state === "loading" ? t().loading :
@@ -360,6 +381,9 @@
 
         status.textContent = shown ? "" : query ? t().noResults : t().empty;
         $("currencyNote").hidden = shown === 0;
+        $("menuCount").textContent = language === "zh" ? `${shown} ${t().itemCount}` :
+            language === "ru" ? `Позиций: ${shown}` : `${shown} ${shown === 1 ? "item" : "items"}`;
+        $("menuCount").hidden = shown === 0;
     }
 
     function renderAll() {
@@ -443,10 +467,14 @@
                 $("searchInput").value = "";
                 renderAll();
                 $("categories").scrollLeft = 0;
+                returnToMenuIfScrolled();
             });
         });
 
-        $("searchInput").addEventListener("input", renderFoods);
+        $("searchInput").addEventListener("input", () => {
+            renderFoods();
+            returnToMenuIfScrolled();
+        });
         loadMenu();
     }
 
