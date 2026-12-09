@@ -1,0 +1,124 @@
+/* TAPEX Smart Menu Pro — Step 08.12
+   Load after style.css, reviews.css and restaurant-hero.css.
+   Keep the full-width hero and existing carousel JavaScript. */
+.view-menu-link,
+.back-menu-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    min-height: 44px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+}
+.view-menu-link {
+    margin-top: 16px;
+    background: #32d6a1;
+    color: #061e30;
+    border: 1px solid #32d6a1;
+}
+.view-menu-link:hover { background: #63e4b9; color: #061e30; }
+.back-menu-link {
+    display: flex;
+    width: fit-content;
+    margin: 20px auto 0;
+    color: #32d6a1;
+    border: 1px solid #32d6a166;
+}
+#menuStart { scroll-margin-top: 12px; }
+#menuStart:focus-visible { outline: 2px solid #d8b976; outline-offset: 3px; }
+
+/* Keep tabs and search accessible when scrolling a long menu. */
+.menu-navigation-shell {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    min-width: 0;
+    padding: 8px 0 2px;
+    background: var(--background, #061e30);
+    border-bottom: 1px solid var(--border, #ffffff1a);
+}
+.menu-navigation-shell .navigation { position: static; padding: 0 0 8px; }
+.menu-navigation-shell .menu-section-tabs { margin: 0 0 10px; gap: 8px; }
+.menu-navigation-shell .menu-section-btn {
+    flex-direction: row;
+    min-height: 48px;
+    padding: 9px 10px;
+    gap: 7px;
+    box-shadow: none;
+    border-radius: 12px;
+}
+.menu-navigation-shell .menu-section-icon { font-size: 19px; }
+.menu-navigation-shell .menu-section-label { font-size: 14px; overflow-wrap: anywhere; }
+.menu-navigation-shell .categories { margin-top: 9px; padding-bottom: 6px; }
+.menu-navigation-shell .categories:empty { display: none; }
+.menu-navigation-shell .categories button { min-height: 44px; }
+.menu-navigation-shell .search-box { min-height: 46px; }
+.menu-navigation-shell #searchInput { min-height: 44px; font-size: 16px; }
+.menu-count { color: var(--muted, #adc4ce); font-size: 13px; margin: 12px 0 4px; }
+.menu-category-heading { margin-top: 16px; margin-bottom: 12px; }
+
+/* Text-only dishes occupy only the space their content needs. */
+.food-grid, .menu-category-grid { align-items: start; gap: 12px; }
+.food-grid .food-card { height: auto; min-height: 0; }
+.food-grid .food-card.no-image { border-top: 1px solid var(--border, #ffffff1a); }
+.food-grid .food-card.no-image .food-info { padding: 14px; }
+.food-grid .food-card .food-name { margin-bottom: 5px; }
+.food-grid .food-card .food-description { margin-bottom: 7px; line-height: 1.55; }
+.food-grid .food-card .food-price { padding-top: 5px; }
+.food-grid .food-card .food-photo { aspect-ratio: 4 / 3; }
+.food-grid .food-card .food-photo img { width: 100%; height: 100%; object-fit: cover; }
+.food-grid .food-card.no-image .food-photo { display: none; }
+/* Grid rows follow the tallest card in each row; photo cards retain full photos. */
+
+/* Keep review text bounded for stable carousel height; existing Read More
+   measures overflow and opens the original full review dialog. */
+#guestReviews #reviewCard {
+    height: auto;
+    min-height: 0;
+    padding: 18px 22px;
+    gap: 8px;
+}
+#guestReviews #reviewText {
+    font-size: 14px;
+    line-height: 1.55;
+    height: 6.2em;
+    min-height: 0;
+    max-height: 6.2em;
+    margin: 0 auto;
+    overflow: hidden;
+}
+#guestReviews #reviewAuthor {
+    height: 2.8em;
+    min-height: 0;
+    margin: 0;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+#guestReviews .review-action-row {
+    min-height: 38px;
+    margin: 0;
+    gap: 6px;
+}
+#guestReviews #reviewControls { margin-top: 0; }
+#guestReviews #reviewControls button { min-height: 40px; }
+#guestReviews #reviewDots button { min-height: 0; }
+
+@media (max-width: 600px) {
+    .menu-navigation-shell { padding-top: 5px; }
+    .menu-navigation-shell .menu-section-btn { min-height: 46px; padding: 7px 6px; }
+    .menu-navigation-shell .menu-section-label { font-size: 12px; }
+    .menu-navigation-shell .menu-section-icon { font-size: 16px; }
+    .food-grid, .menu-category-grid { gap: 9px; }
+    .food-grid .food-card.no-image .food-info { padding: 12px; }
+    #guestReviews #reviewCard { padding: 14px 12px; gap: 6px; }
+    #guestReviews #reviewText { font-size: 13px; }
+    #guestReviews .review-action-row { min-height: 64px; flex-wrap: wrap; }
+}
+/* On short landscape screens don't let sticky controls consume the viewport. */
+@media (max-height: 480px) { .menu-navigation-shell { position: static; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
