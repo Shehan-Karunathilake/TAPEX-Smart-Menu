@@ -38,7 +38,7 @@ function ensureCurrentManagement(ctx) {
 }
 function setManagementBusy(busy) {
     managementBusy = busy;
-    ["foodFields","categoryFields","addFoodButton","addCategoryButton","logoutButton","adminSearch","categoryFilter","clearFoodFilters",...foodFilterIds].forEach(id => { mg(id).disabled = busy; });
+    ["foodFields","categoryFields","settingsFields","openSettingsButton","addFoodButton","addCategoryButton","logoutButton","adminSearch","categoryFilter","clearFoodFilters",...foodFilterIds].forEach(id => { mg(id).disabled = busy; });
     document.querySelectorAll("#foodList button,#categoryList button").forEach(b => { b.disabled = busy; });
     updateFoodPager();
 }
@@ -97,7 +97,7 @@ async function refreshAfterSave(ctx, text, messageId = "managementMessage") {
     }
 }
 function formIsOpen() {
-    return !mg("foodFormSection").hidden || !mg("categoryFormSection").hidden;
+    return !mg("foodFormSection").hidden || !mg("categoryFormSection").hidden || !mg("settingsForm").hidden;
 }
 function mayOpenEditor(messageId) {
     if (managementBusy || !activeRestaurant) return false;
@@ -459,7 +459,7 @@ function deleteFood(food) {
 }
 function resetManagement() {
     managementSession++; adminFoods = []; adminCategories = [];
-    closeFoodForm(); clearFoodFilters();
+    closeFoodForm(); window.resetRestaurantSettings(); clearFoodFilters();
     renderCategoryOptions(); window.resetCategoryManagement();
     setManagementBusy(false); managementMessage(""); statusMessage("foodMessage","");
     mg("saveFoodButton").textContent="Save Food Item"; mg("translateButton").textContent="Generate Translations";
