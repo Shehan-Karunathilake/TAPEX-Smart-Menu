@@ -9,6 +9,7 @@
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="admin.css">
     <link rel="stylesheet" href="categories.css">
+    <link rel="stylesheet" href="settings.css">
 </head>
 <body>
 <main class="admin-container">
@@ -44,7 +45,7 @@
             <div class="stat-card"><span>Hidden Items</span><h2 id="hiddenItems">0</h2></div>
         </div>
         <nav class="admin-nav" aria-label="Management sections">
-            <a href="#categoryPanel">Categories</a><a href="#foodPanel">Food Items</a>
+            <a href="#categoryPanel">Categories</a><a href="#foodPanel">Food Items</a><a href="#settingsPanel">Restaurant Settings</a>
         </nav>
         <p id="managementMessage" class="status" role="status" aria-live="polite"></p>
         <section id="categoryPanel" class="management-panel">
@@ -166,6 +167,60 @@
                 <button id="nextFoodPage" class="secondary-btn" type="button">Next</button>
             </div>
         </section>
+        <section id="settingsPanel" class="management-panel">
+            <div class="section-heading">
+                <div><h2>Restaurant Settings</h2><p class="helper-text">Manage branding, contact links and public menu access.</p></div>
+                <button id="openSettingsButton" type="button" class="secondary-btn">Edit Settings</button>
+            </div>
+            <p id="settingsMessage" class="status" role="status" aria-live="polite"></p>
+            <p id="settingsPublicationSummary" class="helper-text">Open settings to check publication status.</p>
+            <form id="settingsForm" class="editor-panel" method="post" hidden>
+                <fieldset id="settingsFields">
+                    <h3>Restaurant information</h3>
+                    <label for="settingsName">Restaurant name *</label>
+                    <input id="settingsName" maxlength="150" required>
+                    <label for="settingsLocation">Location</label>
+                    <input id="settingsLocation" maxlength="250">
+                    <div class="settings-media-grid">
+                        <section class="settings-media">
+                            <h3>Restaurant logo</h3>
+                            <img id="settingsLogoPreview" class="settings-logo-preview" alt="Logo preview" hidden>
+                            <label for="settingsLogoFile">Select logo (max 5 MB)</label>
+                            <input id="settingsLogoFile" type="file" accept="image/jpeg,image/png,image/webp">
+                            <p id="settingsLogoStatus" class="helper-text" role="status"></p>
+                            <button id="settingsLogoDiscard" type="button" class="secondary-btn" hidden>Cancel selected file</button>
+                            <label class="checkbox-label" for="settingsLogoRemove"><input id="settingsLogoRemove" type="checkbox"> Remove current logo on save</label>
+                        </section>
+                        <section class="settings-media">
+                            <h3>Restaurant cover</h3>
+                            <img id="settingsCoverPreview" class="settings-cover-preview" alt="Cover preview" hidden>
+                            <label for="settingsCoverFile">Select cover (max 5 MB)</label>
+                            <input id="settingsCoverFile" type="file" accept="image/jpeg,image/png,image/webp">
+                            <p id="settingsCoverStatus" class="helper-text" role="status"></p>
+                            <button id="settingsCoverDiscard" type="button" class="secondary-btn" hidden>Cancel selected file</button>
+                            <label class="checkbox-label" for="settingsCoverRemove"><input id="settingsCoverRemove" type="checkbox"> Remove current cover on save</label>
+                            <p class="helper-text">A saved cover becomes the first slideshow photo. The four original restaurant photos remain.</p>
+                        </section>
+                    </div>
+                    <h3 class="settings-subheading">Customer links</h3>
+                    <p class="helper-text">Use official HTTPS links. Leave a field empty to remove its button.</p>
+                    <label for="settingsGoogleReview">Google review submission URL</label>
+                    <input id="settingsGoogleReview" type="url" maxlength="2048" placeholder="https://g.page/r/.../review">
+                    <label for="settingsGoogleProfile">Google profile / reviews URL</label>
+                    <input id="settingsGoogleProfile" type="url" maxlength="2048" placeholder="https://maps.app.goo.gl/...">
+                    <label for="settingsTripadvisor">Tripadvisor listing URL</label>
+                    <input id="settingsTripadvisor" type="url" maxlength="2048">
+                    <label for="settingsWhatsapp">WhatsApp contact URL</label>
+                    <input id="settingsWhatsapp" type="url" maxlength="2048" placeholder="https://wa.me/...">
+                    <div class="settings-publication">
+                        <h3>Public menu access</h3>
+                        <label class="checkbox-label" for="settingsPublished"><input id="settingsPublished" type="checkbox"> Restaurant menu published</label>
+                        <p class="helper-text">Changing this does not show hidden items or activate the imported menu. Unpublishing stops public menu data access after refresh; public image files and static page branding remain accessible.</p>
+                    </div>
+                    <div class="form-actions"><button id="saveSettingsButton" type="submit">Save Settings</button><button id="cancelSettingsButton" type="button" class="secondary-btn">Cancel</button></div>
+                </fieldset>
+            </form>
+        </section>
     </section>
     <p id="message" class="status" role="status" aria-live="polite">Checking session...</p>
     <footer>Powered by TAPEX Smart Menu Pro</footer>
@@ -174,6 +229,7 @@
 <script src="supabase.js"></script>
 <script src="management.js"></script>
 <script src="categories.js"></script>
+<script src="settings.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>
