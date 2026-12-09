@@ -1,0 +1,23 @@
+
+# Generated production files
+dist/
+
+# Local development settings
+.vscode/
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Private reference files
+reference/
+backups/
+
+# Local testing files
+test.html
+
+# Operating system files
+.DS_Store
+Thumbs.db
