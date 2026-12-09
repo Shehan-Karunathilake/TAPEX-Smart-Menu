@@ -1,0 +1,40 @@
+/* TAPEX — Guest review management (admin only) */
+.review-admin-stats {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 10px;
+    margin: 16px 0;
+}
+.review-admin-stats > div {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    text-align: center;
+    padding: 12px 8px;
+}
+.review-admin-stats span { display: block; color: var(--muted); font-size: 12px; }
+.review-admin-stats strong { display: block; color: var(--green); font-size: 24px; }
+.review-admin-filters { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.review-admin-filters > div { min-width: 0; }
+.review-consent-box { padding: 14px; margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--navy); }
+.review-consent-box .checkbox-label { align-items: flex-start; }
+.review-consent-box .checkbox-label input { margin-top: 3px; }
+#adminReviewList { display: grid; gap: 12px; }
+.admin-review-card { min-width: 0; padding: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.admin-review-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.admin-review-stars { color: var(--gold); font-size: 19px; letter-spacing: 2px; }
+.admin-review-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0; line-height: 1.6; }
+.admin-review-meta { color: var(--muted); font-size: 12px; margin: 4px 0; }
+.admin-review-state { color: var(--gold); font-size: 13px; margin-top: 5px; }
+.admin-review-state.eligible { color: var(--green); }
+.admin-review-link { color: var(--green); display: inline-block; margin-top: 8px; font-size: 13px; overflow-wrap: anywhere; }
+.admin-review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.admin-review-actions button { font-size: 13px; }
+@media (max-width:600px) {
+    .review-admin-filters { grid-template-columns: 1fr; gap: 0; }
+    .review-admin-stats { gap: 6px; }
+    .review-admin-stats > div { padding: 8px 4px; }
+    .review-admin-stats span { font-size: 11px; }
+    .admin-review-actions button { flex: 1; }
+}
