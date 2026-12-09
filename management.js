@@ -41,6 +41,7 @@ function setManagementBusy(busy) {
     ["foodFields","categoryFields","settingsFields","openSettingsButton","addFoodButton","addCategoryButton","logoutButton","adminSearch","categoryFilter","clearFoodFilters",...foodFilterIds].forEach(id => { mg(id).disabled = busy; });
     document.querySelectorAll("#foodList button,#categoryList button").forEach(b => { b.disabled = busy; });
     updateFoodPager();
+    window.setReviewManagementBusy?.(busy);
 }
 async function runManagementAction(action, messageId = "managementMessage") {
     if (managementBusy || !activeRestaurant) return;
@@ -86,6 +87,7 @@ async function loadManagement(ctx) {
     renderFoodCategoryFilter();
     renderAdminFoods();
     window.renderCategoryManagement();
+    await window.loadReviewManagement?.(ctx);
 }
 async function refreshAfterSave(ctx, text, messageId = "managementMessage") {
     try {
@@ -97,12 +99,14 @@ async function refreshAfterSave(ctx, text, messageId = "managementMessage") {
     }
 }
 function formIsOpen() {
-    return !mg("foodFormSection").hidden || !mg("categoryFormSection").hidden || !mg("settingsForm").hidden;
+    return ["foodFormSection","categoryFormSection","settingsForm","reviewFormSection"].some(id => mg(id) && !mg(id).hidden);
 }
 function mayOpenEditor(messageId) {
     if (managementBusy || !activeRestaurant) return false;
     if (formIsOpen()) {
+        const open = ["foodFormSection","categoryFormSection","settingsForm","reviewFormSection"].map(mg).find(el => el && !el.hidden);
         statusMessage(messageId,"Please save or cancel the open editor first.");
+        open?.scrollIntoView({block:"start"});
         return false;
     }
     return true;
@@ -461,6 +465,7 @@ function resetManagement() {
     managementSession++; adminFoods = []; adminCategories = [];
     closeFoodForm(); window.resetRestaurantSettings(); clearFoodFilters();
     renderCategoryOptions(); window.resetCategoryManagement();
+    window.resetReviewManagement?.();
     setManagementBusy(false); managementMessage(""); statusMessage("foodMessage","");
     mg("saveFoodButton").textContent="Save Food Item"; mg("translateButton").textContent="Generate Translations";
 }
