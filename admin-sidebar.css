@@ -1,0 +1,81 @@
+/* TAPEX — STEP 09.7.4. Dashboard-only styling. */
+body:has(#dashboardSection:not([hidden])) .admin-container {
+    width: min(1420px, calc(100% - 40px));
+    max-width: none;
+    padding: 24px 0;
+}
+body:has(#dashboardSection:not([hidden])) .brand { margin-bottom: 18px; }
+#dashboardSection { background: transparent; border: 0; padding: 0; }
+#dashboardSection .workspace-shell { display: grid; grid-template-columns: 242px minmax(0, 1fr); gap: 20px; align-items: start; }
+#dashboardSection .workspace-sidebar {
+    position: sticky; top: 18px; min-width: 0;
+    padding: 18px 12px; background: #08283e; border: 1px solid #315267;
+    border-radius: 18px; box-shadow: 0 16px 35px #0002;
+    max-height: calc(100vh - 36px); overflow-y: auto;
+}
+#dashboardSection .workspace-sidebar-intro { display:flex; align-items:center; gap:10px; padding: 4px 6px 19px; border-bottom: 1px solid #ffffff20; }
+#dashboardSection .workspace-brand-mark { display:grid; place-items:center; flex:0 0 38px; height:38px; border-radius:11px; background:#32d6a1; color:#061e30; font-size:22px; font-weight:800; }
+#dashboardSection .workspace-sidebar-intro strong { display:block; font-size:14px; }
+#dashboardSection .workspace-sidebar-intro div span { display:block; font-size:11px; color:#adc4ce; }
+#dashboardSection .workspace-nav-label { margin:20px 8px 8px; color:#d8b976; font-size:10px; font-weight:700; letter-spacing:1.4px; }
+#dashboardSection .workspace-nav, #dashboardSection .header-actions { display:flex; flex-direction:column; gap:5px; }
+#dashboardSection .workspace-nav a, #dashboardSection .header-actions a, #dashboardSection .header-actions button {
+    display:flex; align-items:center; justify-content:flex-start; gap:10px; text-align:left;
+    padding:10px 11px; min-height:44px; width:100%; border:1px solid transparent;
+    border-radius:9px; color:#dce9ef; background:transparent; font-size:13px; font-weight:600;
+    margin:0; overflow-wrap:anywhere;
+}
+#dashboardSection .workspace-nav svg { width:19px; height:19px; flex:0 0 19px; color:#adc4ce; }
+#dashboardSection .workspace-nav a:hover, #dashboardSection .header-actions a:hover, #dashboardSection .header-actions button:not(:disabled):hover { background:#14384c; }
+#dashboardSection .workspace-nav a[aria-current="page"] { background:#32d6a116; border-color:#32d6a15c; color:#32d6a1; }
+#dashboardSection .workspace-nav a[aria-current="page"] svg { color:#32d6a1; }
+#dashboardSection .header-actions #openAccountButton { color:#32d6a1; }
+#dashboardSection .header-actions #logoutButton { color:#ffb7b7; }
+#dashboardSection .workspace-main { min-width:0; padding:clamp(14px,2.5vw,26px); background:#08283e; border:1px solid #315267; border-radius:18px; }
+#dashboardSection .dashboard-heading { border-bottom:1px solid #ffffff20; padding-bottom:18px; }
+#dashboardSection .dashboard-heading h2 { font-size:clamp(22px,3vw,28px); }
+#dashboardSection .workspace-overview { margin-top:22px; }
+#dashboardSection .workspace-welcome { padding:clamp(16px,3vw,25px); background:linear-gradient(115deg,#14384c,#103446); border:1px solid #315267; border-radius:14px; }
+#dashboardSection .workspace-welcome h2 { margin:6px 0; font-size:26px; }
+#dashboardSection .workspace-welcome > p:last-child { color:#adc4ce; font-size:14px; max-width:60ch; }
+#dashboardSection .dashboard-stats { margin:16px 0; }
+#dashboardSection .stat-card { text-align:left; padding:16px; }
+#dashboardSection .stat-card h2 { font-size:clamp(24px,3vw,34px); font-variant-numeric:tabular-nums; }
+#dashboardSection .workspace-overview-card { margin:16px 0 0; padding:18px; border:1px solid #315267; background:#061e30; border-radius:14px; }
+#dashboardSection .workspace-quick-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
+#dashboardSection .workspace-quick { position:relative; display:flex; flex-direction:column; gap:4px; min-width:0; padding:15px 37px 15px 14px; background:#14384c; border:1px solid #315267; border-radius:10px; color:#f4f8fa; text-decoration:none; }
+#dashboardSection .workspace-quick:hover { border-color:#32d6a1; }
+#dashboardSection .workspace-quick span { color:#adc4ce; font-size:12px; }
+#dashboardSection .workspace-quick .workspace-arrow { position:absolute; top:15px; right:13px; color:#32d6a1; font-size:18px; }
+#dashboardSection .workspace-notice { margin-top:12px; padding:12px; color:#ffdbac; background:#d8b97612; border:1px solid #d8b97666; border-radius:10px; font-size:13px; }
+#dashboardSection .workspace-nav a:focus-visible, #dashboardSection .workspace-quick:focus-visible { outline:2px solid #d8b976; outline-offset:2px; }
+#dashboardSection .workspace-main > .management-panel { margin-top:18px; }
+@media (max-width: 850px) {
+    body:has(#dashboardSection:not([hidden])) .admin-container { width:calc(100% - 24px); padding:16px 0; }
+    #dashboardSection .workspace-shell { grid-template-columns:minmax(0,1fr); gap:12px; }
+    #dashboardSection .workspace-sidebar { position:static; max-height:none; overflow:visible; padding:12px; }
+    #dashboardSection .workspace-sidebar-intro { padding-bottom:10px; }
+    #dashboardSection .workspace-nav, #dashboardSection .header-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+    #dashboardSection .workspace-nav-label { margin:12px 8px 6px; }
+    #dashboardSection .workspace-nav a, #dashboardSection .header-actions a, #dashboardSection .header-actions button { font-size:12px; padding:8px; }
+    #dashboardSection .workspace-main { padding:14px; }
+    #dashboardSection .stat-card { padding:10px; }
+}
+@media (max-width: 450px) {
+    #dashboardSection .workspace-quick-grid { grid-template-columns:minmax(0,1fr); }
+    #dashboardSection .dashboard-stats { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+    #dashboardSection .stat-card { padding:9px 6px; }
+    #dashboardSection .stat-card span { font-size:10px; }
+    #dashboardSection .stat-card h2 { font-size:23px; }
+    #dashboardSection .workspace-main > .management-panel { padding:11px; }
+}
+#dashboardSection .workspace-jump { display:none; }
+@media (max-width:850px) {
+    #dashboardSection .workspace-jump:not([hidden]) {
+        position:fixed; z-index:20; right:12px; bottom:calc(12px + env(safe-area-inset-bottom, 0px));
+        display:inline-flex; width:auto; min-height:44px; margin:0; padding:10px 16px;
+        background:#32d6a1; color:#061e30; border:1px solid #72e5bc; border-radius:99px;
+        box-shadow:0 6px 20px #0007; font-size:13px;
+    }
+    body:has(#dashboardSection:not([hidden])) .admin-container { padding-bottom:76px; }
+}
