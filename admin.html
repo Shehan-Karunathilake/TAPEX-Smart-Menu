@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="admin-account.css">
     <link rel="stylesheet" href="admin-login.css">
     <link rel="stylesheet" href="admin-sidebar.css">
+    <link rel="stylesheet" href="admin-food-tools.css">
 </head>
 <body>
 <main class="admin-container">
@@ -151,6 +152,8 @@
                     <div><label for="foodPhotoFilter">Photo</label><select id="foodPhotoFilter"><option value="all">All photos</option><option value="with">Has photo URL</option><option value="without">No photo URL</option></select></div>
                     <div><label for="foodSourceFilter">Source</label><select id="foodSourceFilter"><option value="all">All sources</option><option value="imported">Owner menu import</option><option value="other">Other items</option></select></div>
                 </div>
+                <label for="foodSortFilter">Sort items</label>
+                <select id="foodSortFilter"><option value="default">Menu display order</option><option value="name">Name (A–Z)</option><option value="price-asc">Price (low to high)</option><option value="price-desc">Price (high to low)</option></select>
                 <label for="adminSearch">Search food items</label>
                 <input id="adminSearch" type="search" placeholder="Search name, category or description..." autocomplete="off">
                 <button id="clearFoodFilters" type="button" class="secondary-btn filter-reset">Clear filters</button>
@@ -196,9 +199,9 @@
                         <label for="foodSortOrder">Display order *</label>
                         <input id="foodSortOrder" type="number" min="0" max="2147483647" step="1" required>
                         <p class="helper-text">Smaller numbers appear first within this category.</p>
-                        <label for="foodImage">Food photo (Maximum 5 MB)</label>
+                        <label for="foodImage">Food photo (up to 20 MB before optimization)</label>
                         <input id="foodImage" type="file" accept="image/jpeg,image/png,image/webp">
-                        <p class="helper-text">JPEG, PNG or WebP. Existing photo is kept unless replaced.</p>
+                        <p class="helper-text">JPEG, PNG or WebP. New photos are optimized when saving (maximum 1600 px on the long edge, 5 MB upload limit). Existing photo is kept unless replaced.</p>
                         <img id="photoPreview" class="photo-preview" alt="Food photo preview" hidden>
                         <button id="discardNewPhoto" type="button" class="secondary-btn" hidden>Cancel selected photo</button>
                         <label id="removePhotoLabel" class="checkbox-label" hidden><input id="removeFoodPhoto" type="checkbox"> Remove current photo when saving</label>
@@ -210,6 +213,18 @@
                 </form>
             </section>
             <p id="foodResultCount" class="helper-text" role="status" aria-live="polite"></p>
+            <div id="foodBulkToolbar" class="food-bulk-toolbar" aria-label="Bulk visibility controls">
+                <div class="food-bulk-top">
+                    <label class="checkbox-label" for="selectFoodPage"><input type="checkbox" id="selectFoodPage" disabled> Select this page</label>
+                    <span id="foodSelectionCount" role="status" aria-live="polite">0 selected</span>
+                </div>
+                <div class="food-bulk-actions">
+                    <button type="button" id="bulkShowFood" disabled>Show selected</button>
+                    <button type="button" id="bulkHideFood" class="secondary-btn" disabled>Hide selected</button>
+                    <button type="button" id="clearFoodSelection" class="secondary-btn" disabled>Clear selection</button>
+                </div>
+                <p class="helper-text">Selection applies only to the current page. Changing filters, sort or page clears it. Review selected items before publishing.</p>
+            </div>
             <div id="foodList"></div>
             <div id="foodPagination" class="food-pagination" hidden>
                 <button id="previousFoodPage" class="secondary-btn" type="button">Previous</button>
@@ -360,6 +375,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="supabase.js"></script>
+<script src="food-image-optimizer.js"></script>
 <script src="management.js"></script>
 <script src="categories.js"></script>
 <script src="settings.js"></script>
