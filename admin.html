@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="categories.css">
     <link rel="stylesheet" href="settings.css">
     <link rel="stylesheet" href="admin-reviews.css">
+    <link rel="stylesheet" href="admin-account.css">
 </head>
 <body>
 <main class="admin-container">
@@ -37,6 +38,7 @@
             </div>
             <div class="header-actions">
                 <a class="menu-link" href="index.html" target="_blank" rel="noopener noreferrer">View Customer Menu</a>
+                <button id="openAccountButton" type="button" class="secondary-btn">Account &amp; Security</button>
                 <button id="logoutButton" type="button" class="secondary-btn">Sign Out</button>
             </div>
         </header>
@@ -269,16 +271,50 @@
             <p id="reviewResultCount" class="helper-text"></p>
             <div id="adminReviewList"></div>
         </section>
+        <dialog id="accountDialog" aria-labelledby="accountTitle" aria-describedby="accountIntro">
+            <div class="account-heading">
+                <div><p class="eyebrow">ACCOUNT SECURITY</p><h2 id="accountTitle">Change Password</h2></div>
+                <button id="closeAccountButton" class="secondary-btn" type="button" aria-label="Close account settings">Close</button>
+            </div>
+            <p id="accountIntro" class="helper-text">Change the password for your signed-in account only.</p>
+            <p id="accountEmail" class="account-email"></p>
+            <form id="accountForm" method="post" autocomplete="on">
+                <fieldset id="accountFields" disabled>
+                    <label for="accountCurrentPassword">Current password</label>
+                    <div class="account-password-row">
+                        <input id="accountCurrentPassword" type="password" autocomplete="current-password" required>
+                        <button type="button" class="secondary-btn account-toggle" data-password="accountCurrentPassword" aria-label="Show current password" aria-controls="accountCurrentPassword" aria-pressed="false">Show</button>
+                    </div>
+                    <label for="accountNewPassword">New password</label>
+                    <div class="account-password-row">
+                        <input id="accountNewPassword" type="password" autocomplete="new-password" minlength="12" required aria-describedby="accountPasswordHint">
+                        <button type="button" class="secondary-btn account-toggle" data-password="accountNewPassword" aria-label="Show new password" aria-controls="accountNewPassword" aria-pressed="false">Show</button>
+                    </div>
+                    <p id="accountPasswordHint" class="helper-text">Use a unique password of at least 12 characters and at most 72 UTF-8 bytes. A password manager is recommended.</p>
+                    <label for="accountConfirmPassword">Confirm new password</label>
+                    <div class="account-password-row">
+                        <input id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="12" required>
+                        <button type="button" class="secondary-btn account-toggle" data-password="accountConfirmPassword" aria-label="Show confirm new password" aria-controls="accountConfirmPassword" aria-pressed="false">Show</button>
+                    </div>
+                    <p id="accountMatch" class="helper-text" aria-live="polite"></p>
+                    <p class="account-notice">After a successful update, you will be asked to sign in again. We will request sign-out of all sessions for this account.</p>
+                    <button id="saveAccountButton" type="submit">Update Password</button>
+                </fieldset>
+            </form>
+            <p id="accountMessage" class="status" role="status" aria-live="polite"></p>
+            <button id="retryAccountSignOut" type="button" class="secondary-btn" hidden>Retry sign out</button>
+        </dialog>
     </section>
     <p id="message" class="status" role="status" aria-live="polite">Checking session...</p>
     <footer>Powered by TAPEX Smart Menu Pro</footer>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="supabase.js"></script>
 <script src="management.js"></script>
 <script src="categories.js"></script>
 <script src="settings.js"></script>
 <script src="admin-reviews.js"></script>
 <script src="admin.js"></script>
+<script src="admin-account.js"></script>
 </body>
 </html>
