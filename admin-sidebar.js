@@ -4,7 +4,7 @@
     const get = id => document.getElementById(id);
     const dashboard = get("dashboardSection");
     const notice = get("workspaceNotice");
-    const views = ["overviewPanel", "categoryPanel", "foodPanel", "settingsPanel", "reviewPanel"];
+    const views = ["overviewPanel", "categoryPanel", "foodPanel", "settingsPanel", "reviewPanel", "reportsPanel"];
     if (!dashboard || !notice || views.some(id => !get(id))) return;
     const nav = [...dashboard.querySelectorAll(".workspace-nav [data-admin-view]")];
     const links = [...dashboard.querySelectorAll("[data-admin-view]")];
