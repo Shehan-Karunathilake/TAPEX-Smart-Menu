@@ -1,0 +1,17 @@
+/* TAPEX — Reports and food activity; scoped to the new section. */
+#reportsPanel .reports-card { background:#14384c; border:1px solid #315267; border-radius:14px; padding:20px; margin-top:18px; min-width:0; }
+#reportsPanel h3 { margin:0 0 8px; color:#f0f7fa; font-size:1.1rem; }
+#reportsPanel .reports-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0; }
+#reportsPanel .reports-card button { width:auto; max-width:100%; }
+#reportsPanel .reports-card select { width:100%; }
+#reportsPanel .activity-list { display:grid; gap:10px; margin:12px 0; }
+#reportsPanel .activity-row { background:#08283e; border:1px solid #315267; border-radius:10px; padding:14px; min-width:0; overflow-wrap:anywhere; }
+#reportsPanel .activity-heading { display:flex; align-items:flex-start; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+#reportsPanel .activity-kind { font-size:.8rem; font-weight:700; color:#d8b976; text-transform:capitalize; }
+#reportsPanel .activity-kind[data-kind="created"], #reportsPanel .activity-kind[data-kind="shown"] { color:#32d6a1; }
+#reportsPanel .activity-kind[data-kind="deleted"] { color:#ffb7b7; }
+#reportsPanel .activity-name { margin:8px 0; color:#fff; font-weight:700; }
+#reportsPanel .activity-meta { color:#b9d2dc; font-size:.82rem; margin:5px 0; line-height:1.5; }
+#reportsPanel .activity-details { color:#e2eef2; font-size:.9rem; margin:5px 0; line-height:1.5; }
+#reportsPanel button:focus-visible, #reportsPanel select:focus-visible { outline:2px solid #32d6a1; outline-offset:3px; }
+@media(max-width:600px){ #reportsPanel .reports-card {padding:14px;} #reportsPanel .reports-filters {grid-template-columns:1fr;} #reportsPanel .reports-card button {width:100%;} }
