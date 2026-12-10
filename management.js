@@ -1,4 +1,4 @@
-// TAPEX — Shared food/category management, Step 08.8
+// TAPEX — Shared food/category management, Step 09.7.5
 // Loaded before categories.js and admin.js. Existing auth remains in admin.js.
 const mg = id => document.getElementById(id);
 let adminFoods = [], adminCategories = [];
@@ -6,6 +6,8 @@ let managementBusy = false, managementSession = 0;
 let previewObjectUrl = null;
 let foodPage = 1;
 const FOOD_PAGE_SIZE = 25;
+let foodPageRows = [];
+const selectedFoodIds = new Set();
 const importedFood = food => String(food.tapex_import_key || "").startsWith("abeys-owner-2026:");
 const foodFilterIds = ["foodSectionFilter","foodCategoryFilter","foodVisibilityFilter","foodPhotoFilter","foodSourceFilter"];
 
@@ -38,9 +40,10 @@ function ensureCurrentManagement(ctx) {
 }
 function setManagementBusy(busy) {
     managementBusy = busy;
-    ["foodFields","categoryFields","settingsFields","openSettingsButton","addFoodButton","addCategoryButton","logoutButton","adminSearch","categoryFilter","clearFoodFilters",...foodFilterIds].forEach(id => { mg(id).disabled = busy; });
+    ["foodFields","categoryFields","settingsFields","openSettingsButton","addFoodButton","addCategoryButton","logoutButton","adminSearch","categoryFilter","clearFoodFilters","foodSortFilter",...foodFilterIds].forEach(id => { mg(id).disabled = busy; });
     document.querySelectorAll("#foodList button,#categoryList button").forEach(b => { b.disabled = busy; });
     updateFoodPager();
+    updateFoodSelection();
     window.setReviewManagementBusy?.(busy);
 }
 async function runManagementAction(action, messageId = "managementMessage") {
@@ -290,6 +293,7 @@ function renderFoodCategoryFilter() {
 function clearFoodFilters() {
     mg("adminSearch").value = "";
     foodFilterIds.forEach(id => { mg(id).value="all"; });
+    mg("foodSortFilter").value="default";
     foodPage=1; renderFoodCategoryFilter(); renderAdminFoods();
 }
 function nextFoodOrder(categoryId) {
@@ -316,6 +320,49 @@ function renderCategoryOptions() {
     }
     select.value = adminCategories.some(c => c.id === old) ? old : "";
 }
+function updateFoodSelection() {
+    const blocked = managementBusy || !activeRestaurant || formIsOpen();
+    const selected = foodPageRows.filter(f => selectedFoodIds.has(f.id));
+    const all = mg("selectFoodPage");
+    all.disabled = blocked || !foodPageRows.length;
+    all.checked = foodPageRows.length > 0 && selected.length === foodPageRows.length;
+    all.indeterminate = selected.length > 0 && selected.length < foodPageRows.length;
+    mg("foodSelectionCount").textContent = `${selected.length} selected`;
+    mg("bulkShowFood").disabled = blocked || !selected.some(f => !f.is_visible);
+    mg("bulkHideFood").disabled = blocked || !selected.some(f => f.is_visible);
+    mg("clearFoodSelection").disabled = blocked || !selected.length;
+    document.querySelectorAll("#foodList .food-select").forEach(input => {
+        input.checked = selectedFoodIds.has(input.value);
+        input.disabled = blocked;
+        input.closest(".admin-food-card")?.classList.toggle("food-card-selected",input.checked);
+    });
+}
+function clearFoodSelection() { selectedFoodIds.clear(); updateFoodSelection(); }
+function bulkFoodVisibility(visible) {
+    if (!mayOpenEditor("foodMessage")) return;
+    const rows = foodPageRows.filter(f => selectedFoodIds.has(f.id) && !!f.is_visible !== visible);
+    if (!rows.length) return;
+    const verb = visible ? "Show" : "Hide";
+    if (!window.confirm(`${verb} ${rows.length} selected item(s) on the customer menu?\n\n${rows.map(f => f.name_en).join("\n")}\n\n${visible ? "Confirm names, prices and availability before publishing." : "These items will no longer appear to customers."}`)) return;
+    const ids = rows.map(f => f.id);
+    runManagementAction(async ctx => {
+        ensureCurrentManagement(ctx);
+        const {data,error} = await db.from("menu_items").update({is_visible:visible})
+            .eq("restaurant_id",ctx.restaurantId).in("id",ids).eq("is_visible",!visible).select("id");
+        ensureCurrentManagement(ctx);
+        if (error) throw new Error("Bulk update could not be confirmed. Reload the dashboard before retrying. " + error.message);
+        const count = (data || []).length;
+        try {
+            await loadManagement(ctx);
+            ensureCurrentManagement(ctx);
+            statusMessage("foodMessage", count === ids.length
+                ? `${count} item(s) ${visible ? "shown" : "hidden"}.`
+                : `${count} of ${ids.length} item(s) changed. Some items may already have changed or no longer be accessible. Review the refreshed list.`, count === ids.length);
+        } catch (error) {
+            if (isCurrentManagement(ctx)) statusMessage("foodMessage",`${count} update(s) returned, but refresh failed. Reload the dashboard.`);
+        }
+    },"foodMessage");
+}
 function renderAdminFoods() {
     renderStatistics();
     const list = mg("foodList"), q = normalizeAdmin(mg("adminSearch").value), section = mg("foodSectionFilter").value;
@@ -332,7 +379,11 @@ function renderAdminFoods() {
             (source === "all" || (source === "imported") === importedFood(f)) &&
             [f.name_en,f.name_ru,f.name_zh,f.description_en,f.description_ru,f.description_zh,c?.name_en,c?.name_ru,c?.name_zh].some(v => normalizeAdmin(v).includes(q));
     });
+    const sort = mg("foodSortFilter").value;
     filtered.sort((a,b)=> {
+        if (sort === "name") return a.name_en.localeCompare(b.name_en) || byOrder(a,b);
+        if (sort === "price-asc") return Number(a.price)-Number(b.price) || byOrder(a,b);
+        if (sort === "price-desc") return Number(b.price)-Number(a.price) || byOrder(a,b);
         const ca=cats.get(a.category_id), cb=cats.get(b.category_id);
         const sectionOrder = Number(categorySection(ca||{})==="breakfast")-Number(categorySection(cb||{})==="breakfast");
         return sectionOrder || (ca && cb ? byOrder(ca,cb) : 0) || byOrder(a,b);
@@ -344,8 +395,10 @@ function renderAdminFoods() {
     mg("foodPagination").hidden=foodPageCount<=1;
     mg("foodPageLabel").textContent=`Page ${foodPage} of ${foodPageCount}`;
     updateFoodPager();
-    if (!filtered.length) { list.append(node("p","helper-text","No food items found.")); return; }
-    for (const food of filtered.slice(start,start+FOOD_PAGE_SIZE)) {
+    foodPageRows = filtered.slice(start,start+FOOD_PAGE_SIZE);
+    selectedFoodIds.clear();
+    if (!filtered.length) { list.append(node("p","helper-text","No food items found.")); updateFoodSelection(); return; }
+    for (const food of foodPageRows) {
         const card = node("article","admin-food-card"), c = cats.get(food.category_id);
         const placeholder = () => node("div","admin-food-photo photo-placeholder","No photo");
         let photo = placeholder();
@@ -361,8 +414,16 @@ function renderAdminFoods() {
         info.append(node("span","food-source"+(importedFood(food)?" imported":""),importedFood(food)?"Owner menu import":"Other item"));
         const actions = node("div","food-actions");
         actions.append(createActionButton("Edit","secondary-btn",() => openFoodForm(food)),createActionButton(food.is_visible?"Hide":"Show","secondary-btn",() => toggleFoodVisibility(food)),createActionButton("Delete","delete-btn",() => deleteFood(food)));
-        card.append(photo,info,actions); list.append(card);
+        const check = node("input","food-select"); check.type="checkbox"; check.value=food.id;
+        check.setAttribute("aria-label",`Select ${food.name_en}`);
+        check.addEventListener("change",()=>{
+            if (managementBusy || !activeRestaurant || formIsOpen()) { updateFoodSelection(); return; }
+            if (check.checked) selectedFoodIds.add(food.id); else selectedFoodIds.delete(food.id);
+            updateFoodSelection();
+        });
+        card.append(check,photo,info,actions); list.append(card);
     }
+    updateFoodSelection();
 }
 function clearPhotoPreview() {
     if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
@@ -392,24 +453,32 @@ function openFoodForm(food = null) {
     mg("foodVisible").checked = food?.is_visible ?? false;
     restoreExistingPhotoPreview(); statusMessage("foodMessage","");
     mg("foodFormSection").hidden = false;
+    clearFoodSelection();
     mg("foodFormSection").scrollIntoView({block:"start"}); mg("foodNameEn").focus({preventScroll:true});
 }
 function closeFoodForm() {
     mg("foodForm").reset(); mg("foodId").value = ""; foodTranslator.reset(null); resetDescriptions(null); clearPhotoPreview();
     mg("discardNewPhoto").hidden=true; mg("removePhotoLabel").hidden=true; mg("photoStatus").textContent="";
     mg("foodFormSection").hidden = true;
+    updateFoodSelection();
 }
 function validatePhoto(file) {
     if (!Object.hasOwn(imageTypes,file.type) || !file.size || file.size > 5*1024*1024) throw new Error("Choose a JPEG, PNG or WebP image up to 5 MB.");
 }
 async function uploadFoodPhoto(file,ctx) {
+    ensureCurrentManagement(ctx);
+    const originalSize = file.size;
+    mg("photoStatus").textContent = "Optimizing image before upload...";
+    file = await window.TapexFoodImage.optimize(file);
     ensureCurrentManagement(ctx); validatePhoto(file);
+    const summary = `${window.TapexFoodImage.sizeText(originalSize)} → ${window.TapexFoodImage.sizeText(file.size)}`;
+    mg("photoStatus").textContent = `Uploading photo (${summary})...`;
     const path = `${ctx.restaurantId}/food/${crypto.randomUUID()}.${imageTypes[file.type]}`;
     const {error} = await db.storage.from("menu-images").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
     ensureCurrentManagement(ctx); if (error) throw error;
     const {data} = db.storage.from("menu-images").getPublicUrl(path);
     if (!validImageUrl(data?.publicUrl)) throw new Error("Invalid uploaded image URL.");
-    return data.publicUrl;
+    return {url:data.publicUrl,summary};
 }
 function saveFood(event) {
     event.preventDefault();
@@ -419,7 +488,7 @@ function saveFood(event) {
         if (!raw || !Number.isFinite(price) || price<0 || price>99999999.99 || Math.abs(price*100-Math.round(price*100))>0.00001) throw new Error("Enter a valid price with up to 2 decimal places.");
         if (!adminCategories.some(c => c.id === category_id)) throw new Error("Select a valid category.");
         if (id && !adminFoods.some(f => f.id === id)) throw new Error("Food item not found. Reload the dashboard.");
-        if (file) validatePhoto(file);
+        if (file) window.TapexFoodImage.validateSource(file);
         const orderRaw=mg("foodSortOrder").value, sort_order=Number(orderRaw);
         if (!orderRaw || !Number.isInteger(sort_order) || sort_order<0 || sort_order>2147483647) throw new Error("Enter a valid non-negative display order.");
         const existing=adminFoods.find(f=>f.id===id);
@@ -435,13 +504,14 @@ function saveFood(event) {
         ensureCurrentManagement(ctx);
         const payload = {...names,...descriptions,category_id,price,sort_order,is_visible:visible};
         if (remove) payload.image_url=null;
-        if (file) payload.image_url = await uploadFoodPhoto(file,ctx);
+        let upload = null;
+        if (file) { upload = await uploadFoodPhoto(file,ctx); payload.image_url = upload.url; }
         ensureCurrentManagement(ctx);
         // Import keys and unchanged descriptions/photos are deliberately not overwritten.
         const result = id ? await db.from("menu_items").update(payload).eq("id",id).eq("restaurant_id",ctx.restaurantId).select("id").single()
             : await db.from("menu_items").insert({...payload,restaurant_id:ctx.restaurantId}).select("id").single();
         ensureCurrentManagement(ctx); if (result.error) throw result.error;
-        closeFoodForm(); await refreshAfterSave(ctx,"Food item saved.","foodMessage");
+        closeFoodForm(); await refreshAfterSave(ctx,upload ? `Food item saved. Photo upload: ${upload.summary}.` : "Food item saved.","foodMessage");
     },"foodMessage");
 }
 function toggleFoodVisibility(food) {
@@ -478,6 +548,18 @@ foodFilterIds.forEach(id=>mg(id).addEventListener("change",()=>{
     renderAdminFoods();
 }));
 mg("clearFoodFilters").addEventListener("click",clearFoodFilters);
+mg("foodSortFilter").addEventListener("change",()=>{foodPage=1;renderAdminFoods();});
+mg("selectFoodPage").addEventListener("change",()=>{
+    if (managementBusy || !activeRestaurant || formIsOpen()) {updateFoodSelection();return;}
+    selectedFoodIds.clear();
+    if (mg("selectFoodPage").checked) foodPageRows.forEach(f=>selectedFoodIds.add(f.id));
+    updateFoodSelection();
+});
+mg("clearFoodSelection").addEventListener("click",clearFoodSelection);
+mg("bulkShowFood").addEventListener("click",()=>bulkFoodVisibility(true));
+mg("bulkHideFood").addEventListener("click",()=>bulkFoodVisibility(false));
+const foodSelectionObserver = new MutationObserver(()=>updateFoodSelection());
+["foodFormSection","categoryFormSection","settingsForm","reviewFormSection"].map(mg).filter(Boolean).forEach(el=>foodSelectionObserver.observe(el,{attributes:true,attributeFilter:["hidden"]}));
 mg("previousFoodPage").addEventListener("click",()=>{if(!managementBusy && foodPage>1){foodPage--;renderAdminFoods();mg("foodResultCount").scrollIntoView({block:"start"});}});
 mg("nextFoodPage").addEventListener("click",()=>{if(!managementBusy && foodPage<foodPageCount){foodPage++;renderAdminFoods();mg("foodResultCount").scrollIntoView({block:"start"});}});
 mg("foodCategory").addEventListener("change",()=>{if(!mg("foodId").value) mg("foodSortOrder").value=nextFoodOrder(mg("foodCategory").value);});
@@ -486,12 +568,12 @@ mg("foodImage").addEventListener("change",event => {
     const file=event.target.files[0]; clearPhotoPreview();
     if (!file) { restoreExistingPhotoPreview(); return; }
     try {
-        validatePhoto(file);
+        window.TapexFoodImage.validateSource(file);
         mg("removeFoodPhoto").checked=false;
         previewObjectUrl=URL.createObjectURL(file);
         mg("photoPreview").src=previewObjectUrl; mg("photoPreview").hidden=false;
         mg("discardNewPhoto").hidden=false;
-        mg("photoStatus").textContent="New photo selected. Save to upload.";
+        mg("photoStatus").textContent=`New photo selected (${window.TapexFoodImage.sizeText(file.size)}). Save to optimize and upload.`;
         statusMessage("foodMessage","");
     } catch(error) { event.target.value=""; restoreExistingPhotoPreview(); statusMessage("foodMessage",error.message); }
 });
