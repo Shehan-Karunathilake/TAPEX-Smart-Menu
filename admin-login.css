@@ -1,0 +1,181 @@
+/* TAPEX Smart Menu Pro — Step 09.7.3
+   Login-only presentation. Dashboard and account dialog retain their own CSS. */
+body:has(#loginSection:not([hidden])):not(:has(#dashboardSection:not([hidden]))) {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    background:
+        radial-gradient(ellipse at 12% 8%, rgba(42, 150, 146, .16), transparent 48%),
+        radial-gradient(ellipse at 92% 92%, rgba(216, 185, 118, .08), transparent 45%),
+        #061e30;
+}
+body:has(#loginSection:not([hidden])):not(:has(#dashboardSection:not([hidden]))) .admin-container {
+    width: min(440px, calc(100% - 32px));
+    max-width: 440px;
+    padding: 28px 0;
+}
+body:has(#loginSection:not([hidden])):not(:has(#dashboardSection:not([hidden]))) .brand {
+    margin-bottom: 24px;
+}
+body:has(#loginSection:not([hidden])):not(:has(#dashboardSection:not([hidden]))) .brand h1 {
+    font-size: clamp(32px, 8vw, 42px);
+    letter-spacing: 3px;
+}
+#loginSection.premium-login {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    padding: clamp(20px, 5vw, 32px);
+    border: 1px solid #355568;
+    border-radius: 24px;
+    background: linear-gradient(145deg, #102f43, #08283e 64%);
+    box-shadow: 0 22px 65px #0005, inset 0 1px 0 #ffffff0b;
+    animation: tapex-login-enter .28s ease-out both;
+}
+#loginSection .login-intro { text-align: center; }
+#loginSection .login-emblem {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 18px;
+    border: 1px solid #32d6a155;
+    border-radius: 18px;
+    background: linear-gradient(140deg, #1b4c53, #14384c);
+    color: #32d6a1;
+}
+#loginSection .login-emblem svg { width: 31px; height: 31px; }
+#loginSection .login-eyebrow {
+    color: #d8b976;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+#loginSection #loginTitle {
+    color: #f4f8fa;
+    font-size: clamp(25px, 6vw, 32px);
+    line-height: 1.2;
+    letter-spacing: -.5px;
+    margin: 0 0 9px;
+}
+#loginSection .login-restaurant { color: #d8b976; font-size: 14px; font-weight: 600; }
+#loginSection .login-subtitle { color: #adc4ce; font-size: 13px; margin-top: 6px; }
+#loginSection #loginForm { margin-top: 25px; }
+#loginSection #loginForm label { color: #e6eff3; font-size: 13px; margin: 17px 0 7px; }
+#loginSection .login-input-wrap { position: relative; }
+#loginSection .login-field-icon {
+    position: absolute;
+    width: 19px;
+    height: 19px;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #adc4ce;
+    pointer-events: none;
+}
+#loginSection #email, #loginSection #password {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    padding: 12px 14px 12px 43px;
+    margin: 0;
+    background: #061e30;
+    color: #f4f8fa;
+    border: 1px solid #395767;
+    border-radius: 12px;
+    font-size: 16px;
+    transition: border-color .16s, box-shadow .16s;
+}
+#loginSection #password { padding-right: 78px; }
+#loginSection #email::placeholder, #loginSection #password::placeholder { color: #91aebc; opacity: 1; }
+#loginSection #email:focus, #loginSection #password:focus { border-color: #32d6a1; box-shadow: 0 0 0 3px #32d6a126; }
+#loginSection .login-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 5px;
+    transform: translateY(-50%);
+    width: 65px;
+    min-height: 44px;
+    padding: 4px 7px;
+    margin: 0;
+    color: #32d6a1;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+}
+#loginSection .login-password-toggle:hover:not(:disabled) { background: #14384c; }
+#loginSection #loginButton {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 52px;
+    margin: 24px 0 0;
+    padding: 12px 16px;
+    border: 1px solid #32d6a1;
+    border-radius: 12px;
+    background: linear-gradient(100deg, #32d6a1, #54dfb1);
+    color: #061e30;
+    font-size: 15px;
+    font-weight: 750;
+    transition: filter .18s, box-shadow .18s;
+}
+#loginSection #loginButton:not(:disabled):hover { box-shadow: 0 5px 22px #32d6a128; }
+#loginSection #loginButton:disabled { cursor: not-allowed; opacity: .66; }
+#loginSection #loginForm[aria-busy="true"] #loginButton:disabled::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 17px;
+    height: 17px;
+    border: 2px solid #061e3050;
+    border-top-color: #061e30;
+    border-radius: 50%;
+    animation: tapex-login-spin .75s linear infinite;
+}
+#loginSection .login-card-footer { border-top: 1px solid #ffffff20; margin-top: 25px; padding-top: 17px; text-align: center; }
+#loginSection .login-menu-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 4px 8px;
+    color: #32d6a1;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    border-radius: 6px;
+}
+#loginSection .login-menu-link:hover { text-decoration: underline; }
+#loginSection .login-menu-link svg { width: 16px; height: 16px; flex-shrink: 0; }
+#loginSection .login-access-note { color: #adc4ce; font-size: 11px; margin-top: 5px; }
+#loginSection .login-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#loginSection :focus-visible { outline: 2px solid #d8b976; outline-offset: 3px; }
+body:has(#loginSection:not([hidden])):not(:has(#dashboardSection:not([hidden]))) #message:not(:empty) {
+    margin: 14px 0 0;
+    padding: 12px 15px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.5;
+    border: 1px solid #ffffff22;
+    border-radius: 12px;
+    background: #08283e;
+    overflow-wrap: anywhere;
+}
+body:has(#loginSection:not([hidden])):not(:has(#dashboardSection:not([hidden]))) footer { margin-top: 20px; color: #adc4ce; }
+@keyframes tapex-login-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes tapex-login-spin { to { transform: rotate(360deg); } }
+@media (max-width: 360px) {
+    #loginSection.premium-login { padding: 18px; border-radius: 18px; }
+    #loginSection .login-eyebrow { letter-spacing: 1.4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #loginSection.premium-login, #loginSection #loginButton::before { animation: none !important; }
+    #loginSection #loginButton, #loginSection #email, #loginSection #password { transition: none; }
+}
