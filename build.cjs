@@ -12,7 +12,7 @@ const files = [
     "admin-account.css", "admin-account.js",
     "admin-login.css", "admin-login.js",
     "admin-sidebar.css", "admin-sidebar.js",
-    "admin-food-tools.css", "food-image-optimizer.js", "supabase.js"
+    "admin-food-tools.css", "food-image-optimizer.js", "admin-reports.css", "admin-reports.js", "supabase.js"
 ];
 const assetFolders = ["assets/abeys/food", "assets/abeys/hero", "assets/abeys/hero-enhanced"];
 const imageExtensions = new Set([".jpg", ".jpeg", ".png", ".webp"]);
