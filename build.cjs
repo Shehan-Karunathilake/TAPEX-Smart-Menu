@@ -9,7 +9,8 @@ const files = [
     "admin.html", "admin.css", "admin.js", "management.js",
     "categories.css", "categories.js", "settings.css", "settings.js",
     "admin-reviews.css", "admin-reviews.js",
-    "admin-account.css", "admin-account.js", "supabase.js"
+    "admin-account.css", "admin-account.js",
+    "admin-login.css", "admin-login.js", "supabase.js"
 ];
 const assetFolders = ["assets/abeys/food", "assets/abeys/hero", "assets/abeys/hero-enhanced"];
 const imageExtensions = new Set([".jpg", ".jpeg", ".png", ".webp"]);
