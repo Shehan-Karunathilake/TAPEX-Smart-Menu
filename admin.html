@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="admin-login.css">
     <link rel="stylesheet" href="admin-sidebar.css">
     <link rel="stylesheet" href="admin-food-tools.css">
+    <link rel="stylesheet" href="admin-reports.css">
 </head>
 <body>
 <main class="admin-container">
@@ -62,6 +63,7 @@
                 <a href="#foodPanel" data-admin-view="foodPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M20 3c-4 2-5 6-5 10h5M20 3v18"/></svg><span>Food Items</span></a>
                 <a href="#settingsPanel" data-admin-view="settingsPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18L19 4H5l-2 6ZM5 10v10h14V10M10 20v-6h4v6"/></svg><span>Restaurant Settings</span></a>
                 <a href="#reviewPanel" data-admin-view="reviewPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span>Guest Reviews</span></a>
+                <a href="#reportsPanel" data-admin-view="reportsPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h12l4 4v14H4zM16 3v5h4M8 12h8M8 16h8"/></svg><span>Reports &amp; Activity</span></a>
                 </nav>
                 <p class="workspace-nav-label workspace-account-label">ACCOUNT</p>
             <div class="header-actions">
@@ -97,6 +99,7 @@
                     <a href="#reviewPanel" data-admin-view="reviewPanel" class="workspace-quick"><strong>Guest Reviews</strong><span>Manage permitted guest reviews</span><span class="workspace-arrow" aria-hidden="true">→</span></a>
                         </div>
                     </div>
+                    <a href="#reportsPanel" data-admin-view="reportsPanel" class="workspace-quick"><strong>Reports &amp; Activity</strong><span>Export menu data and view food changes</span><span class="workspace-arrow" aria-hidden="true">→</span></a>
                     <div class="workspace-overview-card workspace-help"><h3>Account security</h3><p class="helper-text">Use Account &amp; Security in the navigation to change your password. Use Restaurant Settings to check whether your menu is published.</p></div>
                 </section>
         <section id="categoryPanel" class="management-panel">
@@ -333,6 +336,28 @@
             <p id="reviewResultCount" class="helper-text"></p>
             <div id="adminReviewList"></div>
         </section>
+        <section id="reportsPanel" class="management-panel" hidden aria-labelledby="reportsTitle">
+            <div class="section-heading"><div><h2 id="reportsTitle">Reports &amp; Activity</h2><p class="helper-text">Download menu data and review recorded food changes.</p></div></div>
+            <section class="reports-card" aria-labelledby="exportTitle">
+                <h3 id="exportTitle">Export Restaurant Menu</h3>
+                <p class="helper-text">Includes English, Russian and Chinese names and descriptions, prices in LKR, visibility, photo URLs and display order. This is a data export, not a full database backup.</p>
+                <div class="reports-filters">
+                    <div><label for="exportMenuSection">Menu section</label><select id="exportMenuSection"><option value="all">All menus</option><option value="main">Main Menu</option><option value="breakfast">Breakfast Menu</option></select></div>
+                    <div><label for="exportVisibility">Visibility</label><select id="exportVisibility"><option value="all">All items</option><option value="visible" selected>Visible items only</option><option value="hidden">Hidden items only</option></select></div>
+                </div>
+                <button id="exportMenuButton" type="button">Download Menu CSV</button>
+                <p id="exportMessage" class="status" role="status" aria-live="polite"></p>
+            </section>
+            <section class="reports-card" aria-labelledby="activityTitle">
+                <div class="section-heading"><div><h3 id="activityTitle">Food Activity History</h3><p class="helper-text">Records successful food changes from the time the database trigger is installed.</p></div><button id="refreshActivityButton" class="secondary-btn" type="button">Refresh Activity</button></div>
+                <label for="activityActionFilter">Action</label><select id="activityActionFilter"><option value="all">All actions</option><option value="created">Created</option><option value="updated">Updated</option><option value="shown">Shown</option><option value="hidden">Hidden</option><option value="deleted">Deleted</option></select>
+                <p id="activityMessage" class="status" role="status" aria-live="polite"></p>
+                <p id="activityCount" class="helper-text"></p>
+                <div id="activityList" class="activity-list"></div>
+                <button id="olderActivityButton" type="button" class="secondary-btn" hidden>Load older activity</button>
+                <p class="helper-text">Read-only for restaurant accounts. A bulk change creates one record per changed food item. Times are shown in your device's timezone.</p>
+            </section>
+        </section>
             </div>
         </div>
         <button id="workspaceJump" class="workspace-jump" type="button" hidden>Sections ↑</button>
@@ -384,5 +409,6 @@
 <script src="admin-account.js"></script>
 <script src="admin-login.js"></script>
 <script src="admin-sidebar.js"></script>
+<script src="admin-reports.js"></script>
 </body>
 </html>
