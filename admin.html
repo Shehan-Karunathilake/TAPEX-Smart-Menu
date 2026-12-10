@@ -12,21 +12,42 @@
     <link rel="stylesheet" href="settings.css">
     <link rel="stylesheet" href="admin-reviews.css">
     <link rel="stylesheet" href="admin-account.css">
+    <link rel="stylesheet" href="admin-login.css">
 </head>
 <body>
 <main class="admin-container">
     <header class="brand"><h1>TAPEX<span>.</span></h1><p>SMART MENU PRO</p></header>
-    <section id="loginSection" class="panel" hidden>
-        <h2>Admin Login</h2>
-        <p class="helper-text">Abey's Beach Restaurant</p>
-        <form id="loginForm" method="post">
+    <section id="loginSection" class="panel premium-login" aria-labelledby="loginTitle" hidden>
+        <div class="login-intro">
+            <div class="login-emblem" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.1 3 7.5 7.5 9.5 4.5-2 7.5-5.4 7.5-9.5V6L12 3Z"/><path d="m8.5 12 2.3 2.3 4.7-4.8"/></svg>
+            </div>
+            <p class="login-eyebrow">RESTAURANT WORKSPACE</p>
+            <h2 id="loginTitle">Welcome back</h2>
+            <p class="login-restaurant">Abey's Beach Restaurant</p>
+            <p class="login-subtitle">Sign in to manage your restaurant.</p>
+        </div>
+        <form id="loginForm" method="post" autocomplete="on">
             <label for="email">Email Address</label>
-            <input id="email" type="email" autocomplete="username" required>
+            <div class="login-input-wrap">
+                <svg class="login-field-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                <input id="email" type="email" autocomplete="username" placeholder="Enter your email" autocapitalize="none" spellcheck="false" required>
+            </div>
             <label for="password">Password</label>
-            <input id="password" type="password" autocomplete="current-password" required>
+            <div class="login-input-wrap login-password-wrap">
+                <svg class="login-field-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+                <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                <button id="toggleLoginPassword" class="login-password-toggle" type="button" aria-controls="password" aria-pressed="false" aria-label="Show password" hidden>Show</button>
+            </div>
             <button id="loginButton" type="submit" disabled>Sign In</button>
         </form>
-        <p class="helper-text">Authorized restaurant staff only</p>
+        <div class="login-card-footer">
+            <a class="login-menu-link" href="index.html" target="_blank" rel="noopener noreferrer">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+                View Restaurant Menu <span class="login-sr-only">(opens in a new tab)</span>
+            </a>
+            <p class="login-access-note">Authorized restaurant staff only</p>
+        </div>
     </section>
     <section id="dashboardSection" class="panel" hidden>
         <header class="dashboard-heading">
@@ -316,5 +337,6 @@
 <script src="admin-reviews.js"></script>
 <script src="admin.js"></script>
 <script src="admin-account.js"></script>
+<script src="admin-login.js"></script>
 </body>
 </html>
