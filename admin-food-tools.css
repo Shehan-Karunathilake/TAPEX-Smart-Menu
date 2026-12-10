@@ -1,0 +1,20 @@
+/* TAPEX — Step 09.7.5: scoped bulk food controls */
+#foodPanel .food-bulk-toolbar {
+    background: #08283e; border: 1px solid #32d6a144;
+    border-radius: 12px; padding: 14px; margin: 10px 0 14px;
+}
+#foodPanel .food-bulk-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+#foodPanel .food-bulk-top label { margin:0; min-height:44px; }
+#foodSelectionCount { color:#d8b976; font-size:13px; font-weight:650; }
+#foodPanel .food-bulk-actions { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+#foodPanel .food-bulk-toolbar .helper-text { margin-bottom:0; }
+#foodPanel .food-select { cursor:pointer; margin:0; width:22px; height:22px; flex:0 0 22px; }
+#foodPanel .food-select:disabled { cursor:not-allowed; }
+#foodPanel .food-card-selected { border-color:#32d6a1; box-shadow:inset 3px 0 #32d6a1; }
+@media(max-width:600px) {
+    #foodPanel .food-bulk-actions button { flex:1 1 120px; }
+    #foodPanel .food-bulk-toolbar { padding:10px; }
+    #foodPanel .admin-food-card { gap:8px; }
+    #foodPanel .admin-food-photo { width:58px; height:58px; }
+    #foodPanel .admin-food-info { flex:1 1 110px; }
+}
