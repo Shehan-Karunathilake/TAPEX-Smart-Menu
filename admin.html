@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="admin-reviews.css">
     <link rel="stylesheet" href="admin-account.css">
     <link rel="stylesheet" href="admin-login.css">
+    <link rel="stylesheet" href="admin-sidebar.css">
 </head>
 <body>
 <main class="admin-container">
@@ -50,6 +51,25 @@
         </div>
     </section>
     <section id="dashboardSection" class="panel" hidden>
+        <div class="workspace-shell">
+            <aside class="workspace-sidebar" aria-label="Restaurant workspace">
+                <div class="workspace-sidebar-intro"><span class="workspace-brand-mark" aria-hidden="true">T.</span><div><strong>TAPEX Workspace</strong><span>Smart Menu Pro</span></div></div>
+                <p class="workspace-nav-label">MANAGEMENT</p>
+                <nav class="admin-nav workspace-nav" aria-label="Management sections">
+                <a href="#overviewPanel" data-admin-view="overviewPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></a>
+                <a href="#categoryPanel" data-admin-view="categoryPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span>Categories</span></a>
+                <a href="#foodPanel" data-admin-view="foodPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M20 3c-4 2-5 6-5 10h5M20 3v18"/></svg><span>Food Items</span></a>
+                <a href="#settingsPanel" data-admin-view="settingsPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18L19 4H5l-2 6ZM5 10v10h14V10M10 20v-6h4v6"/></svg><span>Restaurant Settings</span></a>
+                <a href="#reviewPanel" data-admin-view="reviewPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span>Guest Reviews</span></a>
+                </nav>
+                <p class="workspace-nav-label workspace-account-label">ACCOUNT</p>
+            <div class="header-actions">
+                <a class="menu-link" href="index.html" target="_blank" rel="noopener noreferrer">View Customer Menu</a>
+                <button id="openAccountButton" type="button" class="secondary-btn">Account &amp; Security</button>
+                <button id="logoutButton" type="button" class="secondary-btn">Sign Out</button>
+            </div>
+            </aside>
+            <div class="workspace-main">
         <header class="dashboard-heading">
             <div class="restaurant-info">
                 <p class="eyebrow">RESTAURANT MANAGEMENT</p>
@@ -57,21 +77,27 @@
                 <h3 id="restaurantName"></h3>
                 <p id="welcomeMessage" class="helper-text"></p>
             </div>
-            <div class="header-actions">
-                <a class="menu-link" href="index.html" target="_blank" rel="noopener noreferrer">View Customer Menu</a>
-                <button id="openAccountButton" type="button" class="secondary-btn">Account &amp; Security</button>
-                <button id="logoutButton" type="button" class="secondary-btn">Sign Out</button>
-            </div>
         </header>
+                <p id="managementMessage" class="status" role="status" aria-live="polite"></p>
+                <p id="workspaceNotice" class="workspace-notice" role="status" aria-live="polite" hidden></p>
+                <section id="overviewPanel" class="workspace-overview" aria-labelledby="overviewTitle">
+                    <div class="workspace-welcome"><p class="eyebrow">YOUR RESTAURANT AT A GLANCE</p><h2 id="overviewTitle" tabindex="-1">Overview</h2><p>Manage your digital menu, restaurant information and guest reviews from one workspace.</p></div>
         <div class="dashboard-stats">
             <div class="stat-card"><span>Total Food Items</span><h2 id="totalItems">0</h2></div>
             <div class="stat-card"><span>Visible Items</span><h2 id="visibleItems">0</h2></div>
             <div class="stat-card"><span>Hidden Items</span><h2 id="hiddenItems">0</h2></div>
         </div>
-        <nav class="admin-nav" aria-label="Management sections">
-            <a href="#categoryPanel">Categories</a><a href="#foodPanel">Food Items</a><a href="#settingsPanel">Restaurant Settings</a><a href="#reviewPanel">Guest Reviews</a>
-        </nav>
-        <p id="managementMessage" class="status" role="status" aria-live="polite"></p>
+                    <div class="workspace-overview-card">
+                        <h3>Quick actions</h3><p class="helper-text">Choose a section to get started.</p>
+                        <div class="workspace-quick-grid">
+                    <a href="#categoryPanel" data-admin-view="categoryPanel" class="workspace-quick"><strong>Categories</strong><span>Organize Main and Breakfast menus</span><span class="workspace-arrow" aria-hidden="true">→</span></a>
+                    <a href="#foodPanel" data-admin-view="foodPanel" class="workspace-quick"><strong>Food Items</strong><span>Edit dishes, prices, photos and visibility</span><span class="workspace-arrow" aria-hidden="true">→</span></a>
+                    <a href="#settingsPanel" data-admin-view="settingsPanel" class="workspace-quick"><strong>Restaurant Settings</strong><span>Update branding, links and publication</span><span class="workspace-arrow" aria-hidden="true">→</span></a>
+                    <a href="#reviewPanel" data-admin-view="reviewPanel" class="workspace-quick"><strong>Guest Reviews</strong><span>Manage permitted guest reviews</span><span class="workspace-arrow" aria-hidden="true">→</span></a>
+                        </div>
+                    </div>
+                    <div class="workspace-overview-card workspace-help"><h3>Account security</h3><p class="helper-text">Use Account &amp; Security in the navigation to change your password. Use Restaurant Settings to check whether your menu is published.</p></div>
+                </section>
         <section id="categoryPanel" class="management-panel">
             <div class="section-heading">
                 <div><h2>Manage Categories</h2><p class="helper-text">Organize both restaurant menus.</p></div>
@@ -292,6 +318,9 @@
             <p id="reviewResultCount" class="helper-text"></p>
             <div id="adminReviewList"></div>
         </section>
+            </div>
+        </div>
+        <button id="workspaceJump" class="workspace-jump" type="button" hidden>Sections ↑</button>
         <dialog id="accountDialog" aria-labelledby="accountTitle" aria-describedby="accountIntro">
             <div class="account-heading">
                 <div><p class="eyebrow">ACCOUNT SECURITY</p><h2 id="accountTitle">Change Password</h2></div>
@@ -338,5 +367,6 @@
 <script src="admin.js"></script>
 <script src="admin-account.js"></script>
 <script src="admin-login.js"></script>
+<script src="admin-sidebar.js"></script>
 </body>
 </html>
