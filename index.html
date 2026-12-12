@@ -11,8 +11,21 @@
     <link rel="stylesheet" href="reviews.css">
     <link rel="stylesheet" href="restaurant-hero.css">
     <link rel="stylesheet" href="final-ui.css">
+    <link rel="stylesheet" href="tapex-welcome.css">
 </head>
 <body>
+    <!-- Decorative, non-blocking welcome animation; hidden without JavaScript. -->
+    <div id="tapexWelcome" aria-hidden="true" hidden>
+        <div class="tw-content">
+            <p class="tw-eyebrow">SMART MENU PRO</p>
+            <p class="tw-wordmark">TAPEX<span>.</span></p>
+            <span class="tw-line"></span>
+            <p class="tw-tagline">One Tap. Endless Connections.</p>
+            <p class="tw-welcome" id="tapexWelcomeLabel">Welcome to</p>
+            <p class="tw-restaurant">Abey's Beach Restaurant</p>
+        </div>
+    </div>
+    <script src="tapex-welcome.js" async></script>
     <header class="hero">
         <div class="brand">
             <img id="restaurantLogo" class="logo" alt="Restaurant logo" hidden>
