@@ -7,6 +7,8 @@
     <meta name="theme-color" content="#08283E">
     <title>Abey's Beach Restaurant | Digital Menu</title>
     <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preload" as="image" href="assets/abeys/hero-enhanced/beach-seating.webp" fetchpriority="high">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="reviews.css">
     <link rel="stylesheet" href="restaurant-hero.css">
@@ -14,6 +16,12 @@
     <link rel="stylesheet" href="tapex-welcome.css">
     <link rel="stylesheet" href="food-details.css">
     <link rel="stylesheet" href="customer-navigation.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="supabase.js"></script>
+    <script defer src="script.js"></script>
+    <script defer src="reviews.js"></script>
+    <script defer src="restaurant-hero.js"></script>
+    <script defer src="customer-navigation.js"></script>
 </head>
 <body>
     <!-- Decorative, non-blocking welcome animation; hidden without JavaScript. -->
@@ -151,11 +159,5 @@
         </div>
     </dialog>
     <noscript><p style="padding:20px;text-align:center;color:white;background:#08283E">Please enable JavaScript to explore our digital restaurant menu.</p></noscript>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="supabase.js"></script>
-    <script src="script.js"></script>
-    <script src="reviews.js"></script>
-    <script src="restaurant-hero.js"></script>
-    <script src="customer-navigation.js"></script>
 </body>
 </html>
