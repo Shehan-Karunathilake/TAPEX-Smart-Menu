@@ -1,0 +1,130 @@
+/* TAPEX — Step 09.8.4. Use existing menu events rather than duplicating database state. */
+(() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const nav = $("cnBottomNav"), dialog = $("cnDialog"), categoryButton = $("cnCategories");
+    const categoryNav = $("categories"), search = $("searchInput"), options = $("cnOptions");
+    const home = $("customerHome"), menu = $("menuStart"), reviews = $("guestReviews");
+    if (![nav,dialog,categoryButton,categoryNav,search,options,home,menu,reviews].every(Boolean) || typeof dialog.showModal !== "function") return;
+    // Avoid unstyled controls if the stylesheet did not load.
+    if (getComputedStyle(nav).getPropertyValue("--cn-ready").trim() !== "1") return;
+    const root = document.documentElement;
+    const labels = {
+        en: {home:"Home", menu:"Menu", reviews:"Reviews", language:"Language", navigation:"Quick navigation", categories:"Categories", chooseCategory:"Choose a category", chooseLanguage:"Select language", close:"Close"},
+        ru: {home:"Главная", menu:"Меню", reviews:"Отзывы", language:"Язык", navigation:"Быстрая навигация", categories:"Категории", chooseCategory:"Выберите категорию", chooseLanguage:"Выберите язык", close:"Закрыть"},
+        zh: {home:"首页", menu:"菜单", reviews:"评价", language:"语言", navigation:"快捷导航", categories:"分类", chooseCategory:"选择菜品分类", chooseLanguage:"选择语言", close:"关闭"}
+    };
+    const language = () => root.lang.toLowerCase().split("-")[0];
+    const t = () => labels[language()] || labels.en;
+    const items = Array.from(nav.querySelectorAll("[data-cn-target]"));
+    const reviewLink = items.find(x => x.dataset.cnTarget === "reviews");
+    let mode = null, opener = null, frame = 0, pendingAction = null, backdropDown = false;
+    const visible = el => !el.hidden && el.getClientRects().length > 0;
+    const categoryButtons = () => Array.from(categoryNav.querySelectorAll("button[data-category]"));
+    const languageButtons = () => Array.from(document.querySelectorAll(".languages button[data-lang]"));
+    function updateLabels() {
+        for (const item of items) item.querySelector("span").textContent = t()[item.dataset.cnTarget];
+        nav.setAttribute("aria-label", t().navigation);
+        $("cnCategoriesLabel").textContent = t().categories;
+        $("cnClose").setAttribute("aria-label", t().close);
+    }
+    function updateActive() {
+        frame = 0;
+        const threshold = Math.min(160, window.innerHeight * .24);
+        let active = "home";
+        if (visible(reviews) && reviews.getBoundingClientRect().top <= threshold) active = "reviews";
+        if (menu.getBoundingClientRect().top <= threshold) active = "menu";
+        for (const item of items) {
+            if (item.dataset.cnTarget === active) item.setAttribute("aria-current", "location");
+            else item.removeAttribute("aria-current");
+        }
+    }
+    function scheduleActive() { if (!frame) frame = requestAnimationFrame(updateActive); }
+    function refreshAvailability() {
+        reviewLink.hidden = !visible(reviews);
+        categoryButton.hidden = categoryButtons().length === 0;
+        scheduleActive();
+        if (dialog.open && mode === "categories" && !categoryButtons().length) dialog.close();
+    }
+    function goTo(target) {
+        if (!visible(target)) return;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+        scheduleActive();
+    }
+    function renderOptions() {
+        $("cnDialogTitle").textContent = mode === "language" ? t().chooseLanguage : t().chooseCategory;
+        options.replaceChildren();
+        const source = mode === "language" ? languageButtons() : categoryButtons();
+        const names = {en:"English",ru:"Русский",zh:"简体中文"};
+        source.forEach(original => {
+            const key = mode === "language" ? original.dataset.lang : original.dataset.category;
+            const selected = original.getAttribute("aria-pressed") === "true";
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "cn-option";
+            button.setAttribute("aria-pressed", String(selected));
+            const name = document.createElement("span");
+            name.textContent = mode === "language" ? (names[key] || original.textContent.trim()) : original.textContent.trim();
+            if (mode === "language") name.lang = key === "zh" ? "zh-CN" : key;
+            const mark = document.createElement("span");
+            mark.className = "cn-option-mark";
+            mark.setAttribute("aria-hidden", "true");
+            mark.textContent = selected ? "✓" : "›";
+            button.append(name, mark);
+            button.addEventListener("click", () => {
+                const choiceMode = mode;
+                pendingAction = () => {
+                    const latest = (choiceMode === "language" ? languageButtons() : categoryButtons()).find(b => (choiceMode === "language" ? b.dataset.lang : b.dataset.category) === key);
+                    if (latest) latest.click();
+                    if (choiceMode === "categories") goTo(menu);
+                    updateLabels(); refreshAvailability();
+                };
+                dialog.close();
+            });
+            options.append(button);
+        });
+    }
+    function openPicker(kind, trigger) {
+        if (dialog.open || document.querySelector("dialog[open]")) return;
+        mode = kind; opener = trigger; pendingAction = null; backdropDown = false;
+        renderOptions();
+        if (!options.children.length) { mode = null; opener = null; return; }
+        dialog.showModal();
+        root.classList.add("cn-modal-open");
+        dialog.scrollTop = 0;
+    }
+    for (const item of items) item.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const target = item.dataset.cnTarget;
+        if (target === "language") openPicker("language",item);
+        else goTo({home,menu,reviews}[target]);
+    });
+    categoryButton.addEventListener("click", () => openPicker("categories", categoryButton));
+    $("cnClose").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("pointerdown", e => { backdropDown = e.target === dialog; });
+    dialog.addEventListener("pointercancel", () => { backdropDown = false; });
+    dialog.addEventListener("click", e => { if (backdropDown && e.target === dialog) dialog.close(); backdropDown = false; });
+    dialog.addEventListener("close", () => {
+        if (dialog.open) return;
+        root.classList.remove("cn-modal-open");
+        const previous = opener, action = pendingAction;
+        mode = null; opener = null; pendingAction = null; backdropDown = false;
+        options.replaceChildren();
+        if (previous?.isConnected && visible(previous)) previous.focus({preventScroll:true});
+        action?.();
+    });
+    search.addEventListener("focus", () => root.classList.add("cn-search-active"));
+    search.addEventListener("blur", () => root.classList.remove("cn-search-active"));
+    new MutationObserver(() => { updateLabels(); if (dialog.open) renderOptions(); }).observe(root,{attributes:true,attributeFilter:["lang"]});
+    new MutationObserver(() => { refreshAvailability(); if (dialog.open && mode === "categories") renderOptions(); }).observe(categoryNav,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-pressed"]});
+    new MutationObserver(refreshAvailability).observe(reviews,{attributes:true,attributeFilter:["hidden"]});
+    window.addEventListener("scroll",scheduleActive,{passive:true});
+    window.addEventListener("resize",scheduleActive,{passive:true});
+    window.addEventListener("pageshow",refreshAvailability);
+    window.addEventListener("pagehide",() => { pendingAction = null; if (dialog.open) dialog.close(); root.classList.remove("cn-modal-open","cn-search-active"); });
+    root.classList.add("cn-enabled");
+    nav.hidden = false;
+    updateLabels(); refreshAvailability();
+})();
