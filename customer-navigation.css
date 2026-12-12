@@ -1,0 +1,37 @@
+/* TAPEX — Step 09.8.4. Scoped enhancement; existing menu and admin styles unchanged. */
+#cnBottomNav[hidden], #cnBottomNav [hidden], #cnCategories[hidden], #cnDialog:not([open]) { display: none !important; }
+.cn-search-row { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.cn-search-row .search-box { flex: 1 1 0; min-width: 0; margin: 0; }
+.cn-search-row #searchInput { min-width: 0; width: 100%; }
+#cnCategories, .cn-bottom .cn-nav-item, #cnDialog button { font: inherit; box-sizing: border-box; cursor: pointer; }
+#cnCategories { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; min-height: 44px; max-width: 44%; border: 1px solid #315267; border-radius: 12px; background: #14384c; color: #dcecf2; font-size: 12px; font-weight: 650; }
+#cnCategories span { overflow-wrap: anywhere; }
+#cnCategories svg, .cn-bottom svg { width: 21px; height: 21px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#cnCategories svg { color: #32d6a1; }
+#cnBottomNav { --cn-ready: 1; display: none; }
+#cnDialog { position: fixed; inset: 0; margin: auto; width: min(480px, calc(100% - 24px)); max-width: none; max-height: 85vh; max-height: 85dvh; padding: 0; border: 1px solid #315267; border-radius: 20px; color: #f5fafc; background: #08283e; box-shadow: 0 20px 70px #0007; overflow: auto; overscroll-behavior: contain; box-sizing: border-box; }
+#cnDialog::backdrop { background: rgba(2,15,25,.76); }
+#cnDialog[open] { animation: cn-enter 160ms ease-out; }
+.cn-dialog-inner { padding: 18px; }
+.cn-dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+.cn-dialog-header h2 { font-size: 20px; margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
+#cnDialog .cn-close { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; background: #14384c; color: #fff; border: 1px solid #315267; border-radius: 50%; font-size: 25px; line-height: 1; }
+.cn-options { display: grid; gap: 8px; }
+#cnDialog .cn-option { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 11px 14px; border: 1px solid #315267; border-radius: 11px; color: #f5fafc; background: #14384c; text-align: start; line-height: 1.35; overflow-wrap: anywhere; }
+#cnDialog .cn-option[aria-pressed="true"] { border-color: #32d6a1; background: #174c4c; color: #b9ffe5; }
+.cn-option-mark { flex-shrink: 0; color: #32d6a1; }
+html.cn-modal-open { overflow: hidden; }
+#cnCategories:focus-visible, #cnBottomNav .cn-nav-item:focus-visible, #cnDialog button:focus-visible { outline: 2px solid #d8b976; outline-offset: 2px; }
+@keyframes cn-enter { from { opacity: .5; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 767px) {
+    html.cn-enabled { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+    html.cn-enabled body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+    #cnBottomNav:not([hidden]) { display: flex; position: fixed; z-index: 40; inset: auto 0 0; gap: 4px; align-items: stretch; justify-content: center; padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); border-top: 1px solid #315267; background: #08283e; box-shadow: 0 -8px 28px #0003; }
+    #cnBottomNav .cn-nav-item { display: flex; flex: 1 1 0; min-width: 0; max-width: 180px; min-height: 54px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 5px 2px; border: 1px solid transparent; border-radius: 12px; color: #adc4ce; background: transparent; text-decoration: none; font-size: 11px; font-weight: 650; line-height: 1.2; text-align: center; }
+    #cnBottomNav .cn-nav-item span { overflow-wrap: anywhere; }
+    #cnBottomNav .cn-nav-item[aria-current="location"] { color: #32d6a1; background: #14384c; border-color: #285365; }
+    html.cn-search-active #cnBottomNav { display: none !important; }
+    #cnCategories { padding-inline: 9px; }
+}
+@media (max-width: 360px) { #cnCategories { max-width: 45%; font-size: 11px; gap: 4px; } .cn-dialog-inner { padding: 14px; } }
+@media (prefers-reduced-motion: reduce) { #cnDialog[open] { animation: none; } }
