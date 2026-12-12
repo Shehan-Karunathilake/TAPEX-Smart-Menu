@@ -1,0 +1,86 @@
+/* TAPEX Smart Menu Pro — Step 09.8.1. Decorative welcome only. */
+#tapexWelcome[hidden] { display: none !important; }
+#tapexWelcome {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    padding: 24px;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, #14384c 0%, #08283e 42%, #061e30 82%);
+    color: #f5fafc;
+    text-align: center;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    /* CSS-only safety net: even if JS stops, the overlay disappears. */
+    animation: tw-safety-exit 1050ms linear both;
+}
+#tapexWelcome .tw-content {
+    width: min(100%, 520px);
+    animation: tw-entrance 320ms cubic-bezier(.2,.75,.25,1) both;
+}
+#tapexWelcome .tw-eyebrow {
+    margin: 0 0 14px;
+    color: #d8b976;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .27em;
+    line-height: 1.6;
+}
+#tapexWelcome .tw-wordmark {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(42px, 12vw, 84px);
+    line-height: 1.05;
+    font-weight: 850;
+    letter-spacing: .065em;
+}
+#tapexWelcome .tw-wordmark span { color: #32d6a1; }
+#tapexWelcome .tw-line {
+    display: block;
+    width: 52px;
+    height: 2px;
+    margin: 20px auto 14px;
+    border-radius: 99px;
+    background: #32d6a1;
+    transform-origin: center;
+    animation: tw-line-in 320ms ease-out both;
+}
+#tapexWelcome .tw-tagline {
+    margin: 0;
+    color: #adc4ce;
+    font-size: clamp(12px, 3.5vw, 15px);
+    line-height: 1.5;
+}
+#tapexWelcome .tw-welcome {
+    margin: 28px 0 6px;
+    color: #d8b976;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+#tapexWelcome .tw-restaurant {
+    margin: 0;
+    font-size: clamp(17px, 4.5vw, 24px);
+    font-weight: 650;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+#tapexWelcome.tw-leaving { animation: tw-exit 180ms ease-out both; }
+@keyframes tw-entrance {
+    from { opacity: .35; transform: translateY(8px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes tw-line-in { from { transform: scaleX(.25); } to { transform: scaleX(1); } }
+@keyframes tw-exit { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+@keyframes tw-safety-exit {
+    0%, 80% { opacity: 1; visibility: visible; }
+    100% { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #tapexWelcome { display: none !important; animation: none !important; }
+    #tapexWelcome * { animation: none !important; }
+}
