@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="final-ui.css">
     <link rel="stylesheet" href="tapex-welcome.css">
     <link rel="stylesheet" href="food-details.css">
+    <link rel="stylesheet" href="customer-navigation.css">
 </head>
 <body>
     <!-- Decorative, non-blocking welcome animation; hidden without JavaScript. -->
@@ -27,7 +28,7 @@
         </div>
     </div>
     <script src="tapex-welcome.js" async></script>
-    <header class="hero">
+    <header id="customerHome" class="hero" tabindex="-1">
         <div class="brand">
             <img id="restaurantLogo" class="logo" alt="Restaurant logo" hidden>
             <span id="welcome" class="eyebrow">WELCOME TO</span>
@@ -51,7 +52,7 @@
             <a id="tripadvisorLink" class="review-link tripadvisor" target="_blank" rel="noopener noreferrer" hidden>Tripadvisor</a>
         </div>
     </section>
-    <section id="guestReviews" class="guest-reviews" aria-labelledby="guestReviewsTitle" hidden>
+    <section id="guestReviews" tabindex="-1" class="guest-reviews" aria-labelledby="guestReviewsTitle" hidden>
         <div class="review-heading">
             <h2 id="guestReviewsTitle">Google Reviews</h2>
             <a id="readGoogleReviews" target="_blank" rel="noopener noreferrer" hidden>Read all reviews</a>
@@ -87,11 +88,17 @@
                 </button>
             </div>
             <div class="navigation">
+                <div class="cn-search-row">
                 <div class="search-box">
                     <span class="search-icon" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
                     </span>
                     <input type="search" id="searchInput" placeholder="Search food..." aria-label="Search food items" autocomplete="off">
+                </div>
+                <button type="button" id="cnCategories" class="cn-category-button" aria-haspopup="dialog" aria-controls="cnDialog" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    <span id="cnCategoriesLabel">Categories</span>
+                </button>
                 </div>
                 <nav id="categories" class="categories" aria-label="Food categories"></nav>
             </div>
@@ -128,11 +135,27 @@
             </div>
         </div>
     </dialog>
+    <nav id="cnBottomNav" class="cn-bottom" aria-label="Quick navigation" hidden>
+        <a class="cn-nav-item" data-cn-target="home" href="#customerHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+        <a class="cn-nav-item" data-cn-target="menu" href="#menuStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3c-3 3-4 6-4 10h4m0-10v18"/></svg><span>Menu</span></a>
+        <a class="cn-nav-item" data-cn-target="reviews" href="#guestReviews"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg><span>Reviews</span></a>
+        <button class="cn-nav-item" data-cn-target="language" type="button" aria-haspopup="dialog" aria-controls="cnDialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span>Language</span></button>
+    </nav>
+    <dialog id="cnDialog" class="cn-dialog" aria-labelledby="cnDialogTitle">
+        <div class="cn-dialog-inner">
+            <header class="cn-dialog-header">
+                <h2 id="cnDialogTitle">Choose an option</h2>
+                <button type="button" id="cnClose" class="cn-close" aria-label="Close" autofocus>×</button>
+            </header>
+            <div id="cnOptions" class="cn-options"></div>
+        </div>
+    </dialog>
     <noscript><p style="padding:20px;text-align:center;color:white;background:#08283E">Please enable JavaScript to explore our digital restaurant menu.</p></noscript>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase.js"></script>
     <script src="script.js"></script>
     <script src="reviews.js"></script>
     <script src="restaurant-hero.js"></script>
+    <script src="customer-navigation.js"></script>
 </body>
 </html>
