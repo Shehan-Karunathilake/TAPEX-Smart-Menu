@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="restaurant-hero.css">
     <link rel="stylesheet" href="final-ui.css">
     <link rel="stylesheet" href="tapex-welcome.css">
+    <link rel="stylesheet" href="food-details.css">
 </head>
 <body>
     <!-- Decorative, non-blocking welcome animation; hidden without JavaScript. -->
@@ -110,6 +111,23 @@
         <h2 class="tapex-brand">TAPEX<span>.</span></h2>
         <p class="tagline">One Tap. Endless Connections.</p>
     </footer>
+    <dialog id="foodDetailsDialog" class="fd-dialog" aria-labelledby="fdName">
+        <div class="fd-panel">
+            <header class="fd-header">
+                <span id="fdLabel" class="fd-label">Food details</span>
+                <button type="button" id="fdClose" class="fd-close" aria-label="Close food details" autofocus>×</button>
+            </header>
+            <div id="fdPhoto" class="fd-photo" hidden></div>
+            <div class="fd-content">
+                <p id="fdCategory" class="fd-category" hidden></p>
+                <h2 id="fdName"></h2>
+                <p id="fdDescription" class="fd-description" hidden></p>
+                <p id="fdPrice" class="fd-price"></p>
+                <p id="fdCurrency" class="fd-currency"></p>
+                <button type="button" id="fdBack" class="fd-back">Back to menu</button>
+            </div>
+        </div>
+    </dialog>
     <noscript><p style="padding:20px;text-align:center;color:white;background:#08283E">Please enable JavaScript to explore our digital restaurant menu.</p></noscript>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase.js"></script>
