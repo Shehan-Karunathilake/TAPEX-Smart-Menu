@@ -1,11 +1,13 @@
-// TAPEX Step 09.8.5 — premium full-width photo hero.
+// TAPEX — high-resolution full-width photo hero.
 // No database changes. Compatible with Step 09.8.1 index.html and Step 08.12 script.js.
 (() => {
     'use strict';
     const INTERVAL = 6500;
     const FADE = 720;
+    const IMAGE_TIMEOUT = 25000;
+    const SLOW_IMAGE_TIMEOUT = 45000;
     const folder = 'assets/abeys/hero-enhanced/';
-    // Keep the existing owner-supplied photo set and file names.
+    // High-resolution WebP replacements use the original paths (including the HTML preload).
     const originals = [
         'beach-seating', 'sunset', 'evening-restaurant', 'restaurant-interior',
         'beachside-dining', 'grilled-fish-plate', 'crab-plate', 'lobster-and-prawns',
@@ -91,7 +93,10 @@
                     if (!value) img.removeAttribute('src');
                     resolve(value);
                 };
-                const timeout = setTimeout(() => finish(null),8000);
+                // Allow larger images to finish downloading and decoding on mobile networks.
+                const timeout = setTimeout(() => finish(null),
+                    dataSaving() || verySlow() || connection?.effectiveType === '3g'
+                        ? SLOW_IMAGE_TIMEOUT : IMAGE_TIMEOUT);
                 img.onerror = () => finish(null);
                 img.onload = async () => {
                     try { if (img.decode) await img.decode(); } catch { /* Loaded image can still be displayed. */ }
@@ -99,7 +104,12 @@
                 };
                 img.src = path;
             });
-            cache.set(path,promise); return promise;
+            cache.set(path,promise);
+            // A failed speculative download must not poison the next manual request.
+            void promise.then(img => {
+                if (!img && cache.get(path) === promise) cache.delete(path);
+            });
+            return promise;
         }
         function display(img, i) {
             index = i; currentPath = photos[i];
