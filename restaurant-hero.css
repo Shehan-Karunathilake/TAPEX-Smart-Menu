@@ -1,4 +1,4 @@
-/* TAPEX Step 09.8.2 — full-width premium restaurant hero. */
+/* TAPEX — high-resolution full-width restaurant hero. */
 .hero.tapex-photo-hero {
     position: relative;
     isolation: isolate;
@@ -23,7 +23,11 @@
 }
 .tapex-hero-slides img {
     position: absolute; inset: 0; width: 100%; height: 100%;
+    display: block;
+    max-width: none; max-height: none;
     object-fit: cover; object-position: var(--hero-position, center); opacity: 0;
+    /* Render the original high-resolution WebP without CSS blur or zoom. */
+    filter: none; transform: none; image-rendering: auto;
     transition: opacity 720ms ease-in-out;
 }
 .tapex-hero-slides img.is-active { opacity: 1; }
