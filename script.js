@@ -1,4 +1,4 @@
-// TAPEX SMART MENU PRO — Customer Digital Menu v3.3 — Step 08.12
+// TAPEX SMART MENU PRO — Customer Digital Menu v3.4 — Step 09.8.3
 // Abey's Beach Restaurant | Supabase | EN / RU / ZH
 // Load after supabase.js, before reviews.js and restaurant-hero.js.
 
@@ -38,7 +38,9 @@
             logo: "Restaurant logo",
             viewMenu: "View Menu",
             backToMenu: "Back to menu",
-            itemCount: "items"
+            itemCount: "items",
+            details: "Food details",
+            closeDetails: "Close food details"
         },
         ru: {
             welcome: "ДОБРО ПОЖАЛОВАТЬ В",
@@ -67,7 +69,9 @@
             logo: "Логотип ресторана",
             viewMenu: "Посмотреть меню",
             backToMenu: "К меню",
-            itemCount: "позиций"
+            itemCount: "позиций",
+            details: "О блюде",
+            closeDetails: "Закрыть описание блюда"
         },
         zh: {
             welcome: "欢迎来到",
@@ -96,7 +100,9 @@
             logo: "餐厅标志",
             viewMenu: "查看菜单",
             backToMenu: "返回菜单",
-            itemCount: "道菜品"
+            itemCount: "道菜品",
+            details: "菜品详情",
+            closeDetails: "关闭菜品详情"
         }
     };
 
@@ -274,6 +280,86 @@
         updateCategoryButtons();
     }
 
+    // Native modal keeps keyboard focus inside and makes the background inert.
+    let detailTrigger = null;
+    let detailPhoto = null;
+    let backdropPressed = false;
+    function closeFoodDetails() {
+        const dialog = $("foodDetailsDialog");
+        if (dialog?.open) dialog.close();
+    }
+
+    function openFoodDetails(food, trigger, photoAvailable) {
+        const dialog = $("foodDetailsDialog");
+        if (!dialog || typeof dialog.showModal !== "function" || dialog.open) return;
+        // Use the exact existing menu record, never guess ingredients or prices.
+        const category = categories.find(row => row.id === food.category_id);
+        const name = localized(food);
+        const description = localized(food, "description");
+        $("fdLabel").textContent = t().details;
+        $("fdClose").setAttribute("aria-label", t().closeDetails);
+        $("fdBack").textContent = t().backToMenu;
+        $("fdName").textContent = name;
+        $("fdCategory").textContent = localized(category);
+        $("fdCategory").hidden = !$("fdCategory").textContent;
+        $("fdDescription").textContent = description;
+        $("fdDescription").hidden = !description;
+        $("fdPrice").textContent = `LKR ${priceFormatter.format(Number(food.price))}`;
+        $("fdCurrency").textContent = t().currency;
+        const holder = $("fdPhoto");
+        holder.replaceChildren();
+        holder.hidden = true;
+        detailPhoto = null;
+        const url = photoAvailable ? safeUrl(food.image_url) : null;
+        if (url) {
+            const img = document.createElement("img");
+            img.alt = name;
+            img.decoding = "async";
+            detailPhoto = img;
+            img.addEventListener("load", () => {
+                if (detailPhoto === img && dialog.open) holder.hidden = false;
+            }, { once: true });
+            img.addEventListener("error", () => {
+                if (detailPhoto === img) { holder.hidden = true; img.remove(); }
+            }, { once: true });
+            holder.append(img);
+            img.src = url;
+        }
+        detailTrigger = trigger;
+        dialog.showModal();
+        if (detailPhoto?.complete && detailPhoto.naturalWidth) holder.hidden = false;
+        document.documentElement.classList.add("fd-modal-open");
+        dialog.scrollTop = 0;
+        $("fdClose").focus({ preventScroll: true });
+    }
+
+    function initializeFoodDetails() {
+        const dialog = $("foodDetailsDialog");
+        if (!dialog || typeof dialog.showModal !== "function") return;
+        $("fdClose").addEventListener("click", closeFoodDetails);
+        $("fdBack").addEventListener("click", closeFoodDetails);
+        // Only dismiss when both press and release occur on the backdrop.
+        dialog.addEventListener("pointerdown", event => {
+            backdropPressed = event.target === dialog;
+        });
+        dialog.addEventListener("click", event => {
+            if (backdropPressed && event.target === dialog) closeFoodDetails();
+            backdropPressed = false;
+        });
+        dialog.addEventListener("close", () => {
+            if (dialog.open) return;
+            document.documentElement.classList.remove("fd-modal-open");
+            detailPhoto = null;
+            $("fdPhoto").replaceChildren();
+            $("fdPhoto").hidden = true;
+            backdropPressed = false;
+            const trigger = detailTrigger;
+            detailTrigger = null;
+            if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+        });
+        window.addEventListener("pagehide", closeFoodDetails);
+    }
+
     function makeFoodCard(food) {
         const card = document.createElement("article");
         card.className = "food-card";
@@ -304,7 +390,22 @@
         info.className = "food-info";
         const heading = document.createElement("h3");
         heading.className = "food-name";
-        heading.textContent = name;
+        const dialog = $("foodDetailsDialog");
+        const interactive = dialog && typeof dialog.showModal === "function";
+        if (interactive) {
+            const trigger = document.createElement("button");
+            trigger.type = "button";
+            trigger.className = "fd-card-trigger";
+            trigger.textContent = name;
+            trigger.setAttribute("aria-haspopup", "dialog");
+            trigger.setAttribute("aria-controls", "foodDetailsDialog");
+            trigger.setAttribute("aria-label", `${t().details}: ${name}`);
+            trigger.addEventListener("click", () => openFoodDetails(food, trigger, !card.classList.contains("no-image")));
+            heading.append(trigger);
+            card.classList.add("fd-interactive");
+        } else {
+            heading.textContent = name;
+        }
         info.append(heading);
 
         if (description) {
@@ -317,7 +418,16 @@
         const price = document.createElement("strong");
         price.className = "food-price";
         price.textContent = `LKR ${priceFormatter.format(Number(food.price))}`;
-        info.append(price);
+        if (interactive) {
+            const priceRow = document.createElement("div");
+            priceRow.className = "fd-price-row";
+            const arrow = document.createElement("span");
+            arrow.className = "fd-arrow";
+            arrow.textContent = "›";
+            arrow.setAttribute("aria-hidden", "true");
+            priceRow.append(price, arrow);
+            info.append(priceRow);
+        } else info.append(price);
         card.append(info);
         return card;
     }
@@ -333,6 +443,7 @@
     function renderFoods() {
         const grid = $("foodGrid");
         const status = $("status");
+        closeFoodDetails();
         grid.replaceChildren();
         $("categoryInformation").hidden = true;
         $("categoryDescription").hidden = true;
@@ -448,6 +559,7 @@
     }
 
     function initializeMenu() {
+        initializeFoodDetails();
         document.querySelectorAll(".languages [data-lang]").forEach(button => {
             button.addEventListener("click", () => {
                 const next = button.dataset.lang;
