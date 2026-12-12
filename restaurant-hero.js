@@ -1,4 +1,4 @@
-// TAPEX Step 09.8.2 — premium full-width photo hero.
+// TAPEX Step 09.8.5 — premium full-width photo hero.
 // No database changes. Compatible with Step 09.8.1 index.html and Step 08.12 script.js.
 (() => {
     'use strict';
@@ -53,10 +53,14 @@
         hero.append(controls);
 
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
-        let paused = motion.matches || navigator.connection?.saveData === true;
+        const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        const dataSaving = () => connection?.saveData === true;
+        const verySlow = () => ['slow-2g','2g'].includes(connection?.effectiveType);
+        const allowPrefetch = () => !dataSaving() && !verySlow() && connection?.effectiveType !== '3g';
+        let paused = motion.matches || dataSaving() || verySlow();
         let inView = true, keyboardFocus = false, loading = false;
         let photos = [], failed = new Set(), cache = new Map();
-        let index = -1, generation = 0, timer = null, fadeTimer = null, current = null;
+        let index = -1, generation = 0, timer = null, fadeTimer = null, warmTimer = null, current = null;
         let currentPath = '';
         const labels = () => copy[document.documentElement.lang.toLowerCase().split('-')[0]] || copy.en;
         function available() { return photos.filter(p => !failed.has(p)); }
@@ -72,14 +76,14 @@
             controls.hidden = !current || usable.length < 2;
             [prev,next].forEach(b => b.setAttribute('aria-disabled',String(loading || usable.length < 2)));
         }
-        function clearTimer() { clearTimeout(timer); timer = null; }
-        function canPlay() { return !paused && !document.hidden && inView && !keyboardFocus && !loading && available().length > 1 && !!current; }
+        function clearTimer() { clearTimeout(timer); timer = null; clearTimeout(warmTimer); warmTimer = null; }
+        function canPlay() { return !paused && !document.hidden && inView && !keyboardFocus && !loading && document.getElementById('foodGrid')?.getAttribute('aria-busy') !== 'true' && available().length > 1 && !!current; }
         function schedule() { clearTimer(); if (canPlay()) timer = setTimeout(() => navigate(1),INTERVAL); }
-        function load(path, high = false) {
+        function load(path, priority = "auto") {
             if (cache.has(path)) return cache.get(path);
             const promise = new Promise(resolve => {
                 const img = new Image(); img.alt = ''; img.decoding = 'async';
-                if (high) img.fetchPriority = 'high';
+                img.fetchPriority = priority;
                 let done = false;
                 const finish = value => {
                     if (done) return; done = true; clearTimeout(timeout);
@@ -117,11 +121,19 @@
             }
         }
         function warmNext() {
-            if (!canPlay()) return;
-            const nextPath = Array.from({length:photos.length-1},(_,n)=>photos[(index+n+1)%photos.length]).find(p=>!failed.has(p));
-            if (!nextPath) return;
-            for (const key of cache.keys()) if (key !== currentPath && key !== nextPath) cache.delete(key);
-            void load(nextPath);
+            clearTimeout(warmTimer); warmTimer = null;
+            const menu = document.getElementById('foodGrid');
+            // Do not compete with the initial menu request or use speculative
+            // image downloads on constrained connections.
+            if (!canPlay() || !allowPrefetch() || menu?.getAttribute('aria-busy') !== 'false') return;
+            warmTimer = setTimeout(() => {
+                warmTimer = null;
+                if (!canPlay() || !allowPrefetch()) return;
+                const nextPath = Array.from({length:photos.length-1},(_,n)=>photos[(index+n+1)%photos.length]).find(p=>!failed.has(p));
+                if (!nextPath) return;
+                for (const key of cache.keys()) if (key !== currentPath && key !== nextPath) cache.delete(key);
+                void load(nextPath, 'low');
+            }, 1800);
         }
         async function navigate(direction, start = null) {
             if (loading || !photos.length) return;
@@ -133,7 +145,7 @@
                 const path = photos[i];
                 if (failed.has(path)) continue;
                 // Returning to the current photo need not decode it again.
-                const img = path === currentPath && current ? current : await load(path,index===-1 && step===0);
+                const img = path === currentPath && current ? current : await load(path,index===-1 && step===0 ? "high" : "auto");
                 if (run !== generation) return;
                 if (!img) { failed.add(path); cache.delete(path); continue; }
                 display(img,i); found = true; break;
@@ -152,7 +164,11 @@
             generation++; clearTimer(); loading = false;
             const cover = safeCover(hero.dataset.restaurantCover || '');
             photos = [...new Set([...(cover ? [cover] : []),...originals])];
-            failed = new Set(); cache = new Map(); index = -1;
+            failed = new Set();
+            // Preserve an in-flight default image when the server supplies a cover.
+            // Retain at most the currently displayed and first candidate entries.
+            for (const key of cache.keys()) if (key !== currentPath && key !== photos[0]) cache.delete(key);
+            index = -1;
             void navigate(1,0);
         }
         function manual(direction) {
@@ -167,6 +183,12 @@
         const motionChanged = e=> { if(e.matches) paused=true; updateControls(); schedule(); };
         if (motion.addEventListener) motion.addEventListener('change',motionChanged); else motion.addListener(motionChanged);
         document.addEventListener('visibilitychange',()=> { schedule(); warmNext(); });
+        connection?.addEventListener?.('change', () => {
+            if (dataSaving() || verySlow()) paused = true;
+            updateControls(); schedule(); warmNext();
+        });
+        const menu = document.getElementById('foodGrid');
+        if (menu) new MutationObserver(() => { schedule(); warmNext(); }).observe(menu,{attributes:true,attributeFilter:['aria-busy']});
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(entries=> {
                 inView = entries[0].isIntersecting; schedule(); if(inView) warmNext();
