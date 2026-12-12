@@ -5,6 +5,7 @@ const root = __dirname;
 const output = path.join(root, "dist");
 const files = [
     "index.html", "style.css", "script.js", "final-ui.css",
+    "tapex-welcome.css", "tapex-welcome.js",
     "reviews.css", "reviews.js", "restaurant-hero.css", "restaurant-hero.js",
     "admin.html", "admin.css", "admin.js", "management.js",
     "categories.css", "categories.js", "settings.css", "settings.js",
