@@ -7,8 +7,9 @@
     <meta name="theme-color" content="#08283E">
     <title>Abey's Beach Restaurant | Digital Menu</title>
     <link rel="icon" href="data:,">
+    <!-- Start loading the first high-resolution slideshow photo early. -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preload" as="image" href="assets/abeys/hero-enhanced/beach-seating.webp" fetchpriority="high">
+    <link rel="preload" as="image" type="image/webp" href="assets/abeys/hero-enhanced/beach-seating.webp" fetchpriority="high">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="reviews.css">
     <link rel="stylesheet" href="restaurant-hero.css">
@@ -16,6 +17,7 @@
     <link rel="stylesheet" href="tapex-welcome.css">
     <link rel="stylesheet" href="food-details.css">
     <link rel="stylesheet" href="customer-navigation.css">
+    <!-- Deferred scripts execute in dependency order after HTML parsing. -->
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="supabase.js"></script>
     <script defer src="script.js"></script>
