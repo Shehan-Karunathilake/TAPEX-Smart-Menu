@@ -1,4 +1,4 @@
-// TAPEX SMART MENU PRO — Customer Digital Menu v3.4 — Step 09.8.3
+// TAPEX SMART MENU PRO — Customer Digital Menu v3.5 — Step 09.8.5
 // Abey's Beach Restaurant | Supabase | EN / RU / ZH
 // Load after supabase.js, before reviews.js and restaurant-hero.js.
 
@@ -8,6 +8,7 @@
     const RESTAURANT_SLUG = "abeys-beach";
     const LANGUAGE_KEY = "tapex-language";
     const PAGE_SIZE = 200;
+    const SEARCH_DELAY = 120;
     const $ = id => document.getElementById(id);
 
     const translations = {
@@ -109,6 +110,12 @@
     let restaurant = null;
     let categories = [];
     let foods = [];
+    let foodsByCategory = new Map();
+    let categoryById = new Map();
+    let searchIndex = new Map();
+    let searchTimer = null;
+    let composing = false;
+    let renderedQuery = null;
     let language = "en";
     let selectedSection = "main";
     let selectedCategory = "all";
@@ -175,7 +182,7 @@
         if (hero && (hero.dataset.restaurantCover || "") !== (cover || "")) {
             hero.dataset.restaurantCover = cover || "";
         }
-        if (hero && cover) {
+        if (hero && cover && !hero.classList.contains("tapex-photo-hero")) {
             hero.style.backgroundImage =
                 `linear-gradient(rgba(6,30,48,.60), rgba(6,30,48,.78)), url(${JSON.stringify(cover)})`;
         }
@@ -220,9 +227,8 @@
 
     function getSectionCategories() {
         // Only show categories containing publicly visible food items.
-        const used = new Set(foods.map(food => food.category_id));
         return categories.filter(category =>
-            (category.menu_section || "main") === selectedSection && used.has(category.id)
+            (category.menu_section || "main") === selectedSection && foodsByCategory.has(category.id)
         );
     }
 
@@ -293,7 +299,7 @@
         const dialog = $("foodDetailsDialog");
         if (!dialog || typeof dialog.showModal !== "function" || dialog.open) return;
         // Use the exact existing menu record, never guess ingredients or prices.
-        const category = categories.find(row => row.id === food.category_id);
+        const category = categoryById.get(food.category_id);
         const name = localized(food);
         const description = localized(food, "description");
         $("fdLabel").textContent = t().details;
@@ -432,15 +438,49 @@
         return card;
     }
 
-    function matchesSearch(food, category, query) {
-        return !query || [
-            food.name_en, food.name_ru, food.name_zh,
-            food.description_en, food.description_ru, food.description_zh,
-            category.name_en, category.name_ru, category.name_zh
-        ].some(value => normalize(value).includes(query));
+    // Build once per fresh database response; retain per-field search semantics.
+    function rebuildIndexes() {
+        categoryById = new Map(categories.map(category => [category.id, category]));
+        foodsByCategory = new Map();
+        searchIndex = new Map();
+        for (const food of foods) {
+            const category = categoryById.get(food.category_id);
+            if (!category) continue;
+            if (!foodsByCategory.has(category.id)) foodsByCategory.set(category.id, []);
+            foodsByCategory.get(category.id).push(food);
+            searchIndex.set(food.id, [
+                food.name_en, food.name_ru, food.name_zh,
+                food.description_en, food.description_ru, food.description_zh,
+                category.name_en, category.name_ru, category.name_zh
+            ].map(normalize));
+        }
+    }
+
+    function matchesSearch(food, query) {
+        return !query || (searchIndex.get(food.id) || []).some(value => value.includes(query));
+    }
+
+    function cancelSearch() {
+        clearTimeout(searchTimer);
+        searchTimer = null;
+    }
+
+    function flushSearch() {
+        cancelSearch();
+        if (composing || normalize($("searchInput").value) === renderedQuery) return;
+        renderFoods();
+        returnToMenuIfScrolled();
+    }
+
+    function scheduleSearch() {
+        cancelSearch();
+        if (composing) return;
+        searchTimer = setTimeout(flushSearch, SEARCH_DELAY);
     }
 
     function renderFoods() {
+        cancelSearch();
+        renderedQuery = normalize($("searchInput").value);
         const grid = $("foodGrid");
         const status = $("status");
         closeFoodDetails();
@@ -459,16 +499,15 @@
         }
 
         const available = getSectionCategories();
-        const query = normalize($("searchInput").value);
+        const query = renderedQuery;
         const selected = available.filter(category =>
             selectedCategory === "all" || category.id === selectedCategory
         );
         let shown = 0;
+        const fragment = document.createDocumentFragment();
 
         selected.forEach(category => {
-            const matching = foods.filter(food =>
-                food.category_id === category.id && matchesSearch(food, category, query)
-            );
+            const matching = (foodsByCategory.get(category.id) || []).filter(food => matchesSearch(food, query));
             if (!matching.length) return;
 
             if (selectedCategory === "all") {
@@ -481,15 +520,16 @@
                 cards.className = "menu-category-grid";
                 matching.forEach(food => cards.append(makeFoodCard(food)));
                 group.append(heading, cards);
-                grid.append(group);
+                fragment.append(group);
             } else {
                 $("selectedCategoryName").textContent = localized(category);
                 $("categoryInformation").hidden = false;
-                matching.forEach(food => grid.append(makeFoodCard(food)));
+                matching.forEach(food => fragment.append(makeFoodCard(food)));
             }
             shown += matching.length;
         });
 
+        grid.append(fragment);
         status.textContent = shown ? "" : query ? t().noResults : t().empty;
         $("currencyNote").hidden = shown === 0;
         $("menuCount").textContent = language === "zh" ? `${shown} ${t().itemCount}` :
@@ -548,6 +588,7 @@
             categories = categoryRows;
             const categoryIds = new Set(categories.map(category => category.id));
             foods = foodRows.filter(food => food.is_visible === true && categoryIds.has(food.category_id));
+            rebuildIndexes();
             state = "ready";
             console.info("TAPEX visible food items loaded:", foods.length);
         } catch (error) {
@@ -564,6 +605,7 @@
             button.addEventListener("click", () => {
                 const next = button.dataset.lang;
                 if (!["en", "ru", "zh"].includes(next)) return;
+                if (language === next) { flushSearch(); return; }
                 language = next;
                 try { localStorage.setItem(LANGUAGE_KEY, language); } catch {}
                 renderAll();
@@ -583,10 +625,14 @@
             });
         });
 
-        $("searchInput").addEventListener("input", () => {
-            renderFoods();
-            returnToMenuIfScrolled();
+        const search = $("searchInput");
+        search.addEventListener("compositionstart", () => { composing = true; cancelSearch(); });
+        search.addEventListener("compositionend", () => { composing = false; scheduleSearch(); });
+        search.addEventListener("input", event => { if (!event.isComposing) scheduleSearch(); });
+        search.addEventListener("keydown", event => {
+            if (event.key === "Enter" && !event.isComposing) flushSearch();
         });
+        window.addEventListener("pagehide", cancelSearch);
         loadMenu();
     }
 
