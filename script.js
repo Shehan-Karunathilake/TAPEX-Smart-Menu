@@ -1,4 +1,4 @@
-// TAPEX SMART MENU PRO — Customer Digital Menu v3.9 — Step 09.10.5
+// TAPEX SMART MENU PRO — Customer Digital Menu — Step 09.10.7
 // Abey's Beach Restaurant | Supabase | EN / RU / ZH
 // Load after supabase.js, before reviews.js and restaurant-hero.js.
 
@@ -641,11 +641,14 @@
         state = "loading";
         renderAll();
         try {
-            const { data, error } = await db.from("restaurants")
-                .select("id,name,location,logo_url,cover_url,google_review_url,tripadvisor_url,whatsapp_url,opening_hours,contact_phone,directions_url")
+            // Share this public restaurant lookup with reviews for this page load only.
+            const restaurantRequest = Promise.resolve(db.from("restaurants")
+                .select("id,name,location,logo_url,cover_url,google_review_url,google_profile_url,tripadvisor_url,whatsapp_url,opening_hours,contact_phone,directions_url")
                 .eq("slug", RESTAURANT_SLUG)
                 .eq("is_published", true)
-                .maybeSingle();
+                .maybeSingle());
+            window.tapexPublicRestaurantRequest = { slug: RESTAURANT_SLUG, promise: restaurantRequest };
+            const { data, error } = await restaurantRequest;
             if (error) throw error;
             if (!data) {
                 state = "unavailable";
