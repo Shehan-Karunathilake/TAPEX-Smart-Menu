@@ -1,4 +1,4 @@
-// TAPEX — STEP 09.10.1: mobile-first restaurant hero.
+// TAPEX — STEP 09.10.7: responsive photo variants and network-aware slideshow.
 // No database changes. Compatible with Step 09.8.1 index.html and Step 08.12 script.js.
 (() => {
     'use strict';
@@ -7,7 +7,7 @@
     const IMAGE_TIMEOUT = 25000;
     const SLOW_IMAGE_TIMEOUT = 45000;
     const folder = 'assets/abeys/hero-enhanced/';
-    // High-resolution WebP replacements use the original paths (including the HTML preload).
+    // Keep logical original paths; phones request smaller matching WebP variants.
     const originals = [
         'beach-seating', 'sunset', 'evening-restaurant', 'restaurant-interior',
         'beachside-dining', 'grilled-fish-plate', 'crab-plate', 'lobster-and-prawns',
@@ -95,9 +95,12 @@
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
         const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
         const dataSaving = () => connection?.saveData === true;
+        const constrained = () => dataSaving() || ['slow-2g','2g','3g'].includes(connection?.effectiveType);
+        const preferredPhoto = path => mobile.matches && originals.includes(path)
+            ? path.replace(/\.webp$/, '-mobile.webp') : path;
         const verySlow = () => ['slow-2g','2g'].includes(connection?.effectiveType);
         const allowPrefetch = () => !dataSaving() && !verySlow() && connection?.effectiveType !== '3g';
-        let paused = motion.matches || dataSaving() || verySlow();
+        let paused = motion.matches || constrained();
         let inView = true, keyboardFocus = false, loading = false;
         let photos = [], failed = new Set(), cache = new Map();
         let index = -1, generation = 0, timer = null, fadeTimer = null, warmTimer = null, current = null;
@@ -120,9 +123,8 @@
         function clearTimer() { clearTimeout(timer); timer = null; clearTimeout(warmTimer); warmTimer = null; }
         function canPlay() { return !paused && !document.hidden && inView && !keyboardFocus && !loading && document.getElementById('foodGrid')?.getAttribute('aria-busy') !== 'true' && available().length > 1 && !!current; }
         function schedule() { clearTimer(); if (canPlay()) timer = setTimeout(() => navigate(1),INTERVAL); }
-        function load(path, priority = "auto") {
-            if (cache.has(path)) return cache.get(path);
-            const promise = new Promise(resolve => {
+        function loadImage(path, priority) {
+            return new Promise(resolve => {
                 const img = new Image(); img.alt = ''; img.decoding = 'async';
                 img.fetchPriority = priority;
                 let done = false;
@@ -143,6 +145,17 @@
                 };
                 img.src = path;
             });
+        }
+        function load(path, priority = "auto") {
+            if (cache.has(path)) return cache.get(path);
+            const preferred = preferredPhoto(path);
+            const promise = (async () => {
+                let img = await loadImage(preferred, priority);
+                // If a variant is missing, preserve access to the original photo.
+                if (!img && preferred !== path) img = await loadImage(path, priority);
+                if (img) img.dataset.heroVariant = preferred;
+                return img;
+            })();
             cache.set(path,promise);
             // A failed speculative download must not poison the next manual request.
             void promise.then(img => {
@@ -194,7 +207,8 @@
                 const path = photos[i];
                 if (failed.has(path)) continue;
                 // Returning to the current photo need not decode it again.
-                const img = path === currentPath && current ? current : await load(path,index===-1 && step===0 ? "high" : "auto");
+                const img = path === currentPath && current?.dataset.heroVariant === preferredPhoto(path)
+                    ? current : await load(path,index===-1 && step===0 ? "high" : "auto");
                 if (run !== generation) return;
                 if (!img) { failed.add(path); cache.delete(path); continue; }
                 display(img,i); found = true; break;
@@ -209,7 +223,7 @@
             for (const key of cache.keys()) if (key !== currentPath) cache.delete(key);
             updateControls(); schedule(); warmNext();
         }
-        function reload() {
+        function reload(preferredPath = "") {
             generation++; clearTimer(); loading = false;
             const cover = safeCover(hero.dataset.restaurantCover || '');
             photos = [...new Set([...(cover ? [cover] : []),...originals])];
@@ -218,7 +232,7 @@
             // Retain at most the currently displayed and first candidate entries.
             for (const key of cache.keys()) if (key !== currentPath && key !== photos[0]) cache.delete(key);
             index = -1;
-            void navigate(1,0);
+            void navigate(1, Math.max(0, photos.indexOf(preferredPath)));
         }
         function manual(direction) {
             if (loading || available().length < 2) return;
@@ -233,7 +247,7 @@
         if (motion.addEventListener) motion.addEventListener('change',motionChanged); else motion.addListener(motionChanged);
         document.addEventListener('visibilitychange',()=> { schedule(); warmNext(); });
         connection?.addEventListener?.('change', () => {
-            if (dataSaving() || verySlow()) paused = true;
+            if (constrained()) paused = true;
             updateControls(); schedule(); warmNext();
         });
         const menu = document.getElementById('foodGrid');
@@ -244,9 +258,15 @@
             },{threshold:0}).observe(hero);
         }
         new MutationObserver(updateControls).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-        new MutationObserver(reload).observe(hero,{attributes:true,attributeFilter:['data-restaurant-cover']});
-        if (mobile.addEventListener) mobile.addEventListener('change', arrangeSections);
-        else mobile.addListener(arrangeSections);
+        new MutationObserver(() => reload()).observe(hero,{attributes:true,attributeFilter:['data-restaurant-cover']});
+        function responsiveChanged() {
+            arrangeSections();
+            // Invalidate promises for the previous viewport without changing slide order.
+            cache.clear();
+            reload(currentPath);
+        }
+        if (mobile.addEventListener) mobile.addEventListener('change', responsiveChanged);
+        else mobile.addListener(responsiveChanged);
         const reviewObserver = new MutationObserver(updateReviewShortcut);
         [guestReviews, links].filter(Boolean).forEach(el => reviewObserver.observe(el, {attributes:true,attributeFilter:['hidden']}));
         arrangeSections();
