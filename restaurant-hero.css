@@ -1,4 +1,4 @@
-/* TAPEX — high-resolution full-width restaurant hero. */
+/* TAPEX — STEP 09.10.1: mobile-first restaurant branding and hero. */
 .hero.tapex-photo-hero {
     position: relative;
     isolation: isolate;
@@ -96,17 +96,48 @@
 .tapex-photo-hero .tapex-hero-counter { font-size: 12px; font-variant-numeric: tabular-nums; color: #e5c78b; white-space: nowrap; }
 .tapex-photo-hero :is(button,a):focus-visible { outline: 2px solid #e5c78b; outline-offset: 3px; }
 .tapex-photo-hero [hidden] { display: none !important; }
-@media (max-width: 600px) {
-    .hero.tapex-photo-hero { min-height: 460px; padding: 20px 14px 18px; gap: 15px; }
-    .tapex-photo-hero #restaurantName { font-size: clamp(29px,8.5vw,39px); margin: 10px 0; }
-    .tapex-photo-hero .hero-line { margin: 14px auto; }
-    .tapex-photo-hero #restaurantLogo { width: 58px; height: 58px; }
-    .tapex-photo-hero #viewMenuLink { margin-top: 16px; }
-    .tapex-photo-hero .tapex-hero-tagline { font-size: 13px; }
-    .tapex-photo-hero .languages button { padding: 8px 10px; font-size: 12px; }
-    .tapex-photo-hero .tapex-hero-controls { gap: 4px; padding: 3px 6px; }
+/* The desktop slideshow and review order remain unchanged. */
+.tapex-photo-hero .tapex-hero-review-shortcut { display: none; }
+@media (max-width: 767px) {
+    .hero.tapex-photo-hero {
+        min-height: 0;
+        padding: 14px max(14px, env(safe-area-inset-right)) 16px max(14px, env(safe-area-inset-left));
+        gap: 9px;
+    }
+    .tapex-photo-hero .brand { max-width: 420px; }
+    .tapex-photo-hero #restaurantLogo {
+        width: 64px; height: 64px; padding: 3px;
+        background: #fff; border: 1px solid #e5c78b; border-radius: 17px;
+        margin: 0 auto 8px; box-shadow: 0 4px 18px #061e3066;
+    }
+    .tapex-photo-hero #welcome { font-size: 10px; letter-spacing: .18em; }
+    .tapex-photo-hero #restaurantName {
+        font-size: clamp(26px, 7.5vw, 36px); margin: 5px auto 6px; line-height: 1.12;
+    }
+    .tapex-photo-hero #restaurantLocation { font-size: 11px; letter-spacing: .10em; }
+    .tapex-photo-hero .hero-line { width: 36px; margin: 9px auto; }
+    .tapex-photo-hero #heroTitle { font-size: 19px; }
+    .tapex-photo-hero .tapex-hero-tagline { font-size: 12px; line-height: 1.4; margin: 4px auto 0; }
+    .tapex-photo-hero #viewMenuLink {
+        width: min(100%, 290px); min-height: 48px; margin: 12px auto 0; padding: 10px 16px;
+    }
+    .tapex-photo-hero .languages { gap: 5px; }
+    .tapex-photo-hero .languages button { min-height: 44px; padding: 6px 10px; font-size: 12px; }
+    .tapex-photo-hero .tapex-hero-controls { gap: 2px; padding: 0 4px; border-radius: 18px; }
+    .tapex-photo-hero .tapex-hero-controls button { min-height: 44px; min-width: 44px; padding: 5px 8px; }
+    .tapex-photo-hero .tapex-hero-review-shortcut:not([hidden]) {
+        display: inline-flex; min-height: 44px; max-width: 100%; align-items: center; justify-content: center;
+        padding: 5px 12px; color: #f4e0b9; text-decoration: underline; text-underline-offset: 4px;
+        font-size: 13px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere;
+    }
+    #menuStart.container { padding-top: 17px; }
+    #menuStart .section-heading { margin-bottom: 13px; }
+    #menuStart .section-heading .eyebrow { margin-bottom: 4px; letter-spacing: .13em; }
+    #guestReviews, #reviewsSection { scroll-margin-top: 12px; }
+    #guestReviews:focus-visible, #reviewsSection:focus-visible { outline: 2px solid #d8b976; outline-offset: 2px; }
 }
-@media (max-height: 480px) and (orientation: landscape) {
-    .hero.tapex-photo-hero { min-height: 0; gap: 12px; padding-block: 16px; }
+@media (max-width: 350px) {
+    .tapex-photo-hero .languages button { padding-inline: 7px; font-size: 11px; }
+    .tapex-photo-hero #restaurantLogo { width: 58px; height: 58px; }
 }
 @media (prefers-reduced-motion: reduce) { .tapex-hero-slides img { transition: none; } }
