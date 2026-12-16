@@ -232,3 +232,36 @@
     #foodGrid .food-card:not(.no-image) .food-name { min-height: 0; }
     #foodGrid .food-card .food-info { padding: 12px; }
 }
+
+
+/* TAPEX Step 09.10.5 — owner-selected signature dishes, independent of menu grid. */
+.signature-section { margin: 18px 0 20px; padding: 14px; background: #103044; border: 1px solid #d8b97650; border-radius: 16px; min-width: 0; }
+.signature-section[hidden] { display: none !important; }
+.signature-heading { display: flex; align-items: center; gap: 8px; }
+.signature-eyebrow { color: #d8b976; font-size: 11px; font-weight: 700; letter-spacing: .12em; margin: 0 0 4px; }
+.signature-heading h3 { color: #fff; font-size: 21px; line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
+.signature-hint { color: #c1d5de; font-size: 12px; line-height: 1.5; margin: 6px 0 12px; }
+.signature-grid { display: flex; align-items: stretch; gap: 10px; overflow-x: auto; padding: 4px 3px 10px; scroll-snap-type: x proximity; scrollbar-color: #416274 #08283e; scrollbar-width: thin; min-width: 0; }
+.signature-grid:focus-visible { outline: 2px solid #d8b976; outline-offset: 2px; }
+#signatureGrid .food-card { flex: 0 0 220px; height: auto; min-height: 0; min-width: 0; scroll-snap-align: start; border-radius: 12px; border: 1px solid #315267; background: #14384c; box-shadow: none; }
+#signatureGrid .food-photo { aspect-ratio: 4 / 3; }
+#signatureGrid .food-photo img { width: 100%; height: 100%; object-fit: cover; }
+#signatureGrid .food-info { padding: 11px; }
+#signatureGrid .food-name { font-size: 15px; line-height: 1.4; margin: 0 0 6px; overflow-wrap: anywhere; }
+#signatureGrid .food-description { font-size: 12px; line-height: 1.5; margin: 0 0 8px; overflow-wrap: anywhere; }
+#signatureGrid .fd-interactive .food-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#signatureGrid .food-price { font-size: 16px; color: #65e8bd; padding: 0; overflow-wrap: anywhere; }
+#signatureGrid .fd-interactive { position: relative; isolation: isolate; cursor: pointer; }
+#signatureGrid .fd-card-trigger { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; padding: 0; margin: 0; width: auto; min-height: 0; box-shadow: none; cursor: pointer; overflow-wrap: anywhere; position: static; }
+#signatureGrid .fd-card-trigger::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
+#signatureGrid .fd-card-trigger:focus-visible { outline: none; }
+#signatureGrid .fd-interactive:focus-within { outline: 2px solid #d8b976; outline-offset: 1px; }
+#signatureGrid .fd-price-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 8px; border-top: 1px solid #ffffff14; }
+#signatureGrid .fd-arrow { color: #32d6a1; font-size: 22px; line-height: 1; flex: none; }
+#signatureGrid .no-image { align-self: start; }
+@media (max-width: 767px) {
+    .signature-section { padding: 11px; margin: 12px 0 16px; }
+    .signature-heading h3 { font-size: 19px; }
+    #signatureGrid .food-card { flex-basis: min(72%, 200px); }
+}
+@media (prefers-reduced-motion: reduce) { #signatureGrid .food-card { transition: none; } }
