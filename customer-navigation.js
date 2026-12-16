@@ -1,10 +1,10 @@
-/* TAPEX — Step 09.8.4. Use existing menu events rather than duplicating database state. */
+/* TAPEX — Step 09.10.1. Use existing menu events rather than duplicating database state. */
 (() => {
     "use strict";
     const $ = id => document.getElementById(id);
     const nav = $("cnBottomNav"), dialog = $("cnDialog"), categoryButton = $("cnCategories");
     const categoryNav = $("categories"), search = $("searchInput"), options = $("cnOptions");
-    const home = $("customerHome"), menu = $("menuStart"), reviews = $("guestReviews");
+    const home = $("customerHome"), menu = $("menuStart"), reviews = $("guestReviews"), contact = $("reviewsSection");
     if (![nav,dialog,categoryButton,categoryNav,search,options,home,menu,reviews].every(Boolean) || typeof dialog.showModal !== "function") return;
     // Avoid unstyled controls if the stylesheet did not load.
     if (getComputedStyle(nav).getPropertyValue("--cn-ready").trim() !== "1") return;
@@ -20,6 +20,7 @@
     const reviewLink = items.find(x => x.dataset.cnTarget === "reviews");
     let mode = null, opener = null, frame = 0, pendingAction = null, backdropDown = false;
     const visible = el => !el.hidden && el.getClientRects().length > 0;
+    const reviewTarget = () => visible(reviews) ? reviews : contact && visible(contact) ? contact : null;
     const categoryButtons = () => Array.from(categoryNav.querySelectorAll("button[data-category]"));
     const languageButtons = () => Array.from(document.querySelectorAll(".languages button[data-lang]"));
     function updateLabels() {
@@ -32,8 +33,17 @@
         frame = 0;
         const threshold = Math.min(160, window.innerHeight * .24);
         let active = "home";
-        if (visible(reviews) && reviews.getBoundingClientRect().top <= threshold) active = "reviews";
-        if (menu.getBoundingClientRect().top <= threshold) active = "menu";
+        const target = reviewTarget();
+        // Reviews can be before the menu on desktop or after it on mobile.
+        const sections = [{key:"menu", el:menu}];
+        if (target && !home.contains(target)) sections.push({key:"reviews", el:target});
+        sections.sort((a,b) => a.el.getBoundingClientRect().top - b.el.getBoundingClientRect().top);
+        for (const section of sections) {
+            if (section.el.getBoundingClientRect().top <= threshold) active = section.key;
+        }
+        // A short review section may not reach the top of the screen at page end.
+        const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+        if (atEnd && target && !home.contains(target) && target.getBoundingClientRect().top > menu.getBoundingClientRect().top) active = "reviews";
         for (const item of items) {
             if (item.dataset.cnTarget === active) item.setAttribute("aria-current", "location");
             else item.removeAttribute("aria-current");
@@ -41,7 +51,9 @@
     }
     function scheduleActive() { if (!frame) frame = requestAnimationFrame(updateActive); }
     function refreshAvailability() {
-        reviewLink.hidden = !visible(reviews);
+        const target = reviewTarget();
+        reviewLink.hidden = !target;
+        if (target) reviewLink.href = "#" + target.id;
         categoryButton.hidden = categoryButtons().length === 0;
         scheduleActive();
         if (dialog.open && mode === "categories" && !categoryButtons().length) dialog.close();
@@ -99,7 +111,8 @@
         event.preventDefault();
         const target = item.dataset.cnTarget;
         if (target === "language") openPicker("language",item);
-        else goTo({home,menu,reviews}[target]);
+        else if (target === "reviews") { const destination = reviewTarget(); if (destination) goTo(destination); }
+        else goTo({home,menu}[target]);
     });
     categoryButton.addEventListener("click", () => openPicker("categories", categoryButton));
     $("cnClose").addEventListener("click", () => dialog.close());
@@ -119,9 +132,10 @@
     search.addEventListener("blur", () => root.classList.remove("cn-search-active"));
     new MutationObserver(() => { updateLabels(); if (dialog.open) renderOptions(); }).observe(root,{attributes:true,attributeFilter:["lang"]});
     new MutationObserver(() => { refreshAvailability(); if (dialog.open && mode === "categories") renderOptions(); }).observe(categoryNav,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-pressed"]});
-    new MutationObserver(refreshAvailability).observe(reviews,{attributes:true,attributeFilter:["hidden"]});
+    const reviewObserver = new MutationObserver(refreshAvailability);
+    [reviews,contact].filter(Boolean).forEach(el => reviewObserver.observe(el,{attributes:true,attributeFilter:["hidden"]}));
     window.addEventListener("scroll",scheduleActive,{passive:true});
-    window.addEventListener("resize",scheduleActive,{passive:true});
+    window.addEventListener("resize",refreshAvailability,{passive:true});
     window.addEventListener("pageshow",refreshAvailability);
     window.addEventListener("pagehide",() => { pendingAction = null; if (dialog.open) dialog.close(); root.classList.remove("cn-modal-open","cn-search-active"); });
     root.classList.add("cn-enabled");
