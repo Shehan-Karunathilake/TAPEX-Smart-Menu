@@ -103,7 +103,8 @@
                     <span class="search-icon" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
                     </span>
-                    <input type="search" id="searchInput" placeholder="Search food..." aria-label="Search food items" autocomplete="off">
+                    <input type="search" id="searchInput" enterkeyhint="search" placeholder="Search food..." aria-label="Search food items" autocomplete="off">
+                    <button type="button" id="cnClearSearch" class="cn-clear-search" aria-label="Clear search" hidden>×</button>
                 </div>
                 <button type="button" id="cnCategories" class="cn-category-button" aria-haspopup="dialog" aria-controls="cnDialog" hidden>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -111,6 +112,7 @@
                 </button>
                 </div>
                 <nav id="categories" class="categories" aria-label="Food categories"></nav>
+                <p id="cnSearchScope" class="cn-search-scope" hidden></p>
             </div>
         </div>
         <section id="categoryInformation" class="category-information" hidden>
@@ -118,6 +120,7 @@
             <p id="categoryDescription" hidden></p>
         </section>
         <p id="status" class="status" role="status" aria-live="polite">Loading menu...</p>
+        <button type="button" id="cnResetSearch" class="cn-reset-search" hidden>Clear search &amp; category</button>
         <p id="menuCount" class="menu-count" aria-live="polite" hidden></p>
         <section id="foodGrid" class="food-grid" aria-label="Restaurant food menu"></section>
         <p id="currencyNote" class="currency-note">All prices are in Sri Lankan rupees.</p>
@@ -161,6 +164,10 @@
                 <h2 id="cnDialogTitle">Choose an option</h2>
                 <button type="button" id="cnClose" class="cn-close" aria-label="Close" autofocus>×</button>
             </header>
+            <div id="cnPickerSearchRow" class="cn-picker-search" hidden>
+                <input type="search" id="cnPickerSearch" placeholder="Find a category..." aria-label="Find a category" autocomplete="off" enterkeyhint="search">
+            </div>
+            <p id="cnPickerEmpty" class="cn-picker-empty" role="status" hidden>No matching categories.</p>
             <div id="cnOptions" class="cn-options"></div>
         </div>
     </dialog>
