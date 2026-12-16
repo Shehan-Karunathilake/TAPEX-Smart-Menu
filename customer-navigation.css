@@ -35,3 +35,37 @@ html.cn-modal-open { overflow: hidden; }
 }
 @media (max-width: 360px) { #cnCategories { max-width: 45%; font-size: 11px; gap: 4px; } .cn-dialog-inner { padding: 14px; } }
 @media (prefers-reduced-motion: reduce) { #cnDialog[open] { animation: none; } }
+
+/* TAPEX Step 09.10.4 — search controls and searchable category picker. */
+#cnClearSearch[hidden], #cnResetSearch[hidden], #cnSearchScope[hidden],
+#cnPickerSearchRow[hidden], #cnPickerEmpty[hidden] { display: none !important; }
+html.cn-enabled .cn-search-row .search-box { gap: 7px; padding-inline: 10px 4px; }
+html.cn-enabled #searchInput::-webkit-search-cancel-button { display: none; }
+#cnClearSearch { flex: 0 0 44px; min-height: 44px; width: 44px; border: 0; border-radius: 10px; background: transparent; color: #dcecf2; font: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
+#cnClearSearch:hover { background: #08283e; }
+.cn-search-scope { margin: 3px 0 0; color: #adc4ce; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+#cnResetSearch { display: block; min-height: 44px; max-width: 100%; margin: 8px auto 12px; padding: 9px 15px; border: 1px solid #32d6a1; border-radius: 12px; color: #32d6a1; background: #14384c; font: inherit; font-size: 14px; cursor: pointer; overflow-wrap: anywhere; }
+#cnClearSearch:focus-visible, #cnResetSearch:focus-visible, #cnPickerSearch:focus-visible { outline: 2px solid #d8b976; outline-offset: 2px; }
+.cn-picker-search { margin-bottom: 12px; }
+#cnPickerSearch { width: 100%; min-width: 0; box-sizing: border-box; min-height: 46px; padding: 10px 12px; background: #061e30; color: #fff; border: 1px solid #315267; border-radius: 12px; font: inherit; font-size: 16px; }
+#cnPickerSearch::placeholder { color: #adc4ce; opacity: 1; }
+.cn-picker-empty { color: #adc4ce; font-size: 14px; padding: 10px 0; }
+#cnDialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+.cn-dialog-inner { display: flex; flex-direction: column; min-height: 0; width: 100%; box-sizing: border-box; }
+.cn-dialog-header, .cn-picker-search, .cn-picker-empty { flex-shrink: 0; }
+.cn-options { overflow-y: auto; min-height: 0; overscroll-behavior: contain; padding: 3px; }
+@media (max-width: 767px) {
+    html.cn-enabled .menu-navigation-shell { padding-top: max(5px, env(safe-area-inset-top, 0px)); }
+    html.cn-enabled .menu-navigation-shell .navigation { padding-bottom: 4px; }
+    html.cn-enabled .menu-navigation-shell .menu-section-tabs { margin-bottom: 6px; }
+    html.cn-enabled .menu-navigation-shell .categories { margin-top: 6px; padding-bottom: 4px; }
+    #cnDialog { inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 540px; max-height: 85vh; max-height: 85dvh; border-radius: 22px 22px 0 0; border-bottom: 0; }
+    .cn-dialog-inner { padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
+    .cn-dialog-header { margin-bottom: 10px; }
+}
+@media (max-width: 360px) {
+    html.cn-enabled #cnCategories { width: 48px; flex: 0 0 48px; padding: 0; }
+    html.cn-enabled #cnCategoriesLabel { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    html.cn-enabled .cn-search-row .search-box { gap: 5px; }
+}
+@media (max-height: 400px) { #cnDialog { max-height: 96vh; max-height: 96dvh; } }
