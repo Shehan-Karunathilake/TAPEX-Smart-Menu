@@ -2,7 +2,7 @@
 // Load after management.js and categories.js, before admin.js.
 (() => {
     "use strict";
-    const fields = "id,name,location,logo_url,cover_url,google_review_url,google_profile_url,tripadvisor_url,whatsapp_url,is_published";
+    const fields = "id,name,location,logo_url,cover_url,google_review_url,google_profile_url,tripadvisor_url,whatsapp_url,is_published,opening_hours,contact_phone,directions_url";
     const msg = (text, ok=false) => statusMessage("settingsMessage",text,ok);
     let current = null;
     const form = mg("settingsForm");
@@ -44,6 +44,17 @@
         const domains=kind==="google"?googleHosts:kind==="tripadvisor"?tripadvisorHosts:["wa.me","whatsapp.com"];
         if (!domains.some(domain=>belongs(host,domain))) throw new Error(label+" must use an official supported service domain.");
         return valid;
+    }
+    function validatedDirections(raw) {
+        const url = validImageUrl(raw.trim());
+        if (!raw.trim()) return null;
+        if (!url || raw.length>2048) throw new Error("Directions must use a valid HTTPS Google Maps URL.");
+        const u = new URL(url);
+        if (!(u.hostname === "maps.app.goo.gl" || u.hostname === "maps.google.com" ||
+            (["google.com","www.google.com","google.lk","www.google.lk"].includes(u.hostname) && /^\/maps(?:\/|$)/.test(u.pathname)))) {
+            throw new Error("Use a Google Maps share or directions link.");
+        }
+        return url;
     }
     function revoke(m) {
         if (m.objectUrl) URL.revokeObjectURL(m.objectUrl);
@@ -90,6 +101,9 @@
             closeEditor(); current=data; editorOpener=opener;
             mg("settingsName").value=data.name||"";
             mg("settingsLocation").value=data.location||"";
+            mg("settingsOpeningHours").value=data.opening_hours||"";
+            mg("settingsContactPhone").value=data.contact_phone||"";
+            mg("settingsDirections").value=data.directions_url||"";
             linkFields.forEach(([id,key])=>mg(id).value=data[key]||"");
             mg("settingsPublished").checked=data.is_published===true;
             publicationText(data);
@@ -119,7 +133,16 @@
             if(snapshot.id!==ctx.restaurantId) throw new Error("Settings session changed. Reopen the editor.");
             const name=mg("settingsName").value.trim(), location=mg("settingsLocation").value.trim();
             if(!name || name.length>150 || location.length>250) throw new Error("Enter a valid restaurant name and location.");
-            const payload={name,location:location||null,is_published:mg("settingsPublished").checked};
+            const hours=mg("settingsOpeningHours").value.trim(), phone=mg("settingsContactPhone").value.trim();
+            if (hours.length>500 || (phone && !/^\+[1-9][0-9]{6,14}$/.test(phone))) {
+                mg("settingsOpeningHours").closest(".settings-group").open=true;
+                throw new Error("Use up to 500 characters for hours and an international phone number starting with +, without spaces.");
+            }
+            let directions;
+            try { directions=validatedDirections(mg("settingsDirections").value); }
+            catch(error) { mg("settingsDirections").closest(".settings-group").open=true; throw error; }
+            const payload={name,location:location||null,is_published:mg("settingsPublished").checked,
+                opening_hours:hours||null,contact_phone:phone||null,directions_url:directions};
             linkFields.forEach(([id,key,label,kind])=>{
                 const value=mg(id).value.trim();
                 // Preserve unchanged legacy links, including links from other supported regional domains.
