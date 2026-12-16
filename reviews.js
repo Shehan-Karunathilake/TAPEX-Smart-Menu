@@ -699,25 +699,19 @@
 
             // Load the published restaurant.
 
-            const {
-
-                data: restaurant,
-
-                error: restaurantError
-
-            } = await db
-
-                .from("restaurants")
-
-                .select(
-                    "id, google_profile_url"
-                )
-
-                .eq("slug", RESTAURANT)
-
-                .eq("is_published", true)
-
-                .maybeSingle();
+            const shared = window.tapexPublicRestaurantRequest;
+            let response;
+            if (shared?.slug === RESTAURANT) {
+                try { response = await shared.promise; } catch { /* Use independent lookup below. */ }
+            }
+            if (!response || response.error || (response.data && !("google_profile_url" in response.data))) {
+                response = await db.from("restaurants")
+                    .select("id, google_profile_url")
+                    .eq("slug", RESTAURANT)
+                    .eq("is_published", true)
+                    .maybeSingle();
+            }
+            const { data: restaurant, error: restaurantError } = response;
 
 
             if (restaurantError) {
