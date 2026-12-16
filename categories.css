@@ -9,3 +9,35 @@
 .category-actions button { font-size:12px; }
 .category-group-title { color:var(--gold); font-size:16px; margin:12px 0 1px; }
 @media(max-width:600px) { .category-actions { width:100%; } .category-actions button { flex:1; } }
+
+/* STEP 09.9A.6 — Compact category cards and dedicated mobile editor. */
+.category-card-translations { margin:4px 0 0; }
+.category-card-translations summary { font-size:12px; padding:5px 0; }
+.category-card-translations p { overflow-wrap:anywhere; }
+#categoryFormSection .category-editor-actions .form-actions { margin:0; }
+#categoryEditorFeedback .status { margin:0 0 8px; max-height:100px; overflow:auto; }
+#categoryFormSection .category-editor-actions button { min-height:48px; }
+@media(max-width:850px) {
+    #categoryPanel .section-heading > button { width:100%; min-height:44px; }
+    #categoryPanel .category-admin-card { display:grid; grid-template-columns:40px minmax(0,1fr); align-items:start; gap:8px 10px; padding:12px; }
+    #categoryPanel .category-admin-info { min-width:0; }
+    #categoryPanel .category-actions { display:grid; grid-column:1/-1; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
+    #categoryPanel .category-actions button { min-height:44px; }
+    #categoryPanel .category-card-translations summary { min-height:32px; padding:6px 0; }
+    #categoryPanel:has(#categoryFormSection:not([hidden])) > :is(.section-heading,.filter-row,#categoryList) { display:none; }
+    #dashboardSection .workspace-main:has(#categoryFormSection:not([hidden])) .dashboard-heading { display:none; }
+    #categoryPanel:has(#categoryFormSection:not([hidden])) { margin-top:0; padding:0; border:0; background:none; }
+    #categoryFormSection { margin:0; padding:12px; scroll-margin-top:4px; }
+    #categoryFormSection :is(input:not([type=checkbox]),select) { font-size:16px; }
+    #categoryFormSection .translation-box { padding:10px; }
+    #categoryFormSection .translation-box button { width:100%; min-height:44px; }
+    #categoryFormSection summary { min-height:44px; padding:10px 0; }
+    #categoryFormSection .category-editor-actions { position:sticky; bottom:calc(66px + env(safe-area-inset-bottom,0px)); z-index:10; background:var(--navy); border:1px solid #315267; border-radius:10px; padding:8px; margin-top:12px; box-shadow:0 -5px 18px #0005; }
+    #categoryFormSection .form-actions { grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:6px; }
+    #categoryFormSection .form-actions button { padding:8px 5px; font-size:13px; }
+    html:has(#categoryFormSection:not([hidden])) { scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom,0px)); }
+}
+@media(max-width:850px) and (max-height:480px) {
+    #categoryFormSection .category-editor-actions { position:static; }
+    html:has(#categoryFormSection:not([hidden])) { scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)); }
+}
