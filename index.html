@@ -134,13 +134,17 @@
                 <span id="fdLabel" class="fd-label">Food details</span>
                 <button type="button" id="fdClose" class="fd-close" aria-label="Close food details" autofocus>×</button>
             </header>
-            <div id="fdPhoto" class="fd-photo" hidden></div>
-            <div class="fd-content">
-                <p id="fdCategory" class="fd-category" hidden></p>
-                <h2 id="fdName"></h2>
-                <p id="fdDescription" class="fd-description" hidden></p>
-                <p id="fdPrice" class="fd-price"></p>
-                <p id="fdCurrency" class="fd-currency"></p>
+            <div class="fd-scroll" tabindex="0" role="region" aria-labelledby="fdName">
+                <div id="fdPhoto" class="fd-photo" hidden></div>
+                <div class="fd-content">
+                    <p id="fdCategory" class="fd-category" hidden></p>
+                    <h2 id="fdName"></h2>
+                    <p id="fdPrice" class="fd-price"></p>
+                    <p id="fdCurrency" class="fd-currency"></p>
+                    <p id="fdDescription" class="fd-description" hidden></p>
+                </div>
+            </div>
+            <div class="fd-actions">
                 <button type="button" id="fdBack" class="fd-back">Back to menu</button>
             </div>
         </div>
