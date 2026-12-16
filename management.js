@@ -1,4 +1,4 @@
-// TAPEX — Shared food/category management, Step 09.7.5
+// TAPEX — Shared food/category management, Step 09.9A.4
 // Loaded before categories.js and admin.js. Existing auth remains in admin.js.
 const mg = id => document.getElementById(id);
 let adminFoods = [], adminCategories = [];
@@ -43,6 +43,7 @@ function setManagementBusy(busy) {
     ["foodFields","categoryFields","settingsFields","openSettingsButton","addFoodButton","addCategoryButton","logoutButton","adminSearch","categoryFilter","clearFoodFilters","foodSortFilter",...foodFilterIds].forEach(id => { mg(id).disabled = busy; });
     document.querySelectorAll("#foodList button,#categoryList button").forEach(b => { b.disabled = busy; });
     updateFoodPager();
+    syncFoodFilterUI();
     updateFoodSelection();
     window.setReviewManagementBusy?.(busy);
 }
@@ -328,6 +329,7 @@ function updateFoodSelection() {
     all.checked = foodPageRows.length > 0 && selected.length === foodPageRows.length;
     all.indeterminate = selected.length > 0 && selected.length < foodPageRows.length;
     mg("foodSelectionCount").textContent = `${selected.length} selected`;
+    mg("foodBulkToolbar").classList.toggle("has-food-selection", selected.length > 0);
     mg("bulkShowFood").disabled = blocked || !selected.some(f => !f.is_visible);
     mg("bulkHideFood").disabled = blocked || !selected.some(f => f.is_visible);
     mg("clearFoodSelection").disabled = blocked || !selected.length;
@@ -365,6 +367,7 @@ function bulkFoodVisibility(visible) {
 }
 function renderAdminFoods() {
     renderStatistics();
+    syncFoodFilterUI();
     const list = mg("foodList"), q = normalizeAdmin(mg("adminSearch").value), section = mg("foodSectionFilter").value;
     list.replaceChildren();
     const cats = new Map(adminCategories.map(c => [c.id,c]));
@@ -409,9 +412,13 @@ function renderAdminFoods() {
         }
         const info = node("div","admin-food-info");
         info.append(node("h3","",food.name_en),node("p","",`${menuLabels[categorySection(c || {})]} · ${c?.name_en || "Unknown category"}`),node("strong","",priceText(food.price)),node("span","visibility-label"+(food.is_visible?" visible":""),food.is_visible?"Visible":"Hidden"));
-        if (food.description_en) info.append(node("p","",food.description_en));
-        info.append(node("p","",`Display order: ${food.sort_order}`));
-        info.append(node("span","food-source"+(importedFood(food)?" imported":""),importedFood(food)?"Owner menu import":"Other item"));
+        const details = node("details","food-card-details");
+        details.open = !foodMobileLayout.matches;
+        details.append(node("summary","","Item details"));
+        if (food.description_en) details.append(node("p","",food.description_en));
+        details.append(node("p","",`Display order: ${food.sort_order}`));
+        details.append(node("span","food-source"+(importedFood(food)?" imported":""),importedFood(food)?"Owner menu import":"Other item"));
+        info.append(details);
         const actions = node("div","food-actions");
         actions.append(createActionButton("Edit","secondary-btn",() => openFoodForm(food)),createActionButton(food.is_visible?"Hide":"Show","secondary-btn",() => toggleFoodVisibility(food)),createActionButton("Delete","delete-btn",() => deleteFood(food)));
         const check = node("input","food-select"); check.type="checkbox"; check.value=food.id;
@@ -421,7 +428,9 @@ function renderAdminFoods() {
             if (check.checked) selectedFoodIds.add(food.id); else selectedFoodIds.delete(food.id);
             updateFoodSelection();
         });
-        card.append(check,photo,info,actions); list.append(card);
+        const checkTarget = node("label","food-select-target");
+        checkTarget.append(check);
+        card.append(checkTarget,photo,info,actions); list.append(card);
     }
     updateFoodSelection();
 }
@@ -539,6 +548,35 @@ function resetManagement() {
     setManagementBusy(false); managementMessage(""); statusMessage("foodMessage","");
     mg("saveFoodButton").textContent="Save Food Item"; mg("translateButton").textContent="Generate Translations";
 }
+// Step 09.9A.4 — UI only. Existing select and filter handlers remain authoritative.
+const foodMobileLayout = window.matchMedia("(max-width:850px)");
+const foodAdvancedFilters = mg("foodAdvancedFilters");
+const foodVisibilityShortcuts = [...document.querySelectorAll("#foodPanel [data-food-visibility]")];
+function syncFoodFilterUI() {
+    const count = foodFilterIds.filter(id => mg(id).value !== "all").length +
+        Number(mg("foodSortFilter").value !== "default");
+    mg("foodActiveFilters").textContent = `${count} active`;
+    for (const button of foodVisibilityShortcuts) {
+        button.setAttribute("aria-pressed", String(button.dataset.foodVisibility === mg("foodVisibilityFilter").value));
+        button.disabled = managementBusy || mg("foodVisibilityFilter").disabled;
+    }
+}
+function adaptFoodFilters() {
+    foodAdvancedFilters.open = !foodMobileLayout.matches;
+    document.querySelectorAll("#foodList .food-card-details").forEach(details => {
+        details.open = !foodMobileLayout.matches;
+    });
+}
+foodVisibilityShortcuts.forEach(button => button.addEventListener("click", () => {
+    const select = mg("foodVisibilityFilter");
+    if (managementBusy || select.disabled || select.value === button.dataset.foodVisibility) return;
+    select.value = button.dataset.foodVisibility;
+    select.dispatchEvent(new Event("change", {bubbles:true}));
+}));
+if (foodMobileLayout.addEventListener) foodMobileLayout.addEventListener("change", adaptFoodFilters);
+else foodMobileLayout.addListener(adaptFoodFilters);
+adaptFoodFilters();
+syncFoodFilterUI();
 mg("addFoodButton").addEventListener("click",() => openFoodForm());
 mg("cancelFoodButton").addEventListener("click",() => { if (!managementBusy) { closeFoodForm(); statusMessage("foodMessage",""); } });
 mg("adminSearch").addEventListener("input",()=>{foodPage=1;renderAdminFoods();});
