@@ -1,4 +1,4 @@
-// TAPEX — Shared food/category management, Step 09.9A.7
+// TAPEX — Shared food/category management, Step 09.10.5
 // Loaded before categories.js and admin.js. Existing auth remains in admin.js.
 const mg = id => document.getElementById(id);
 let adminFoods = [], adminCategories = [];
@@ -415,6 +415,9 @@ function renderAdminFoods() {
         }
         const info = node("div","admin-food-info");
         info.append(node("h3","",food.name_en),node("p","",`${menuLabels[categorySection(c || {})]} · ${c?.name_en || "Unknown category"}`),node("strong","",priceText(food.price)),node("span","visibility-label"+(food.is_visible?" visible":""),food.is_visible?"Visible":"Hidden"));
+        if (food.is_featured === true) {
+            info.append(node("span","food-source imported",food.is_visible ? "Featured" : "Featured · hidden"));
+        }
         const details = node("details","food-card-details");
         details.open = !foodMobileLayout.matches;
         details.append(node("summary","","Item details"));
@@ -475,6 +478,7 @@ function openFoodForm(food = null) {
     resetDescriptions(food);
     mg("foodPrice").value = food?.price ?? "";
     mg("foodVisible").checked = food?.is_visible ?? false;
+    mg("foodFeatured").checked = food?.is_featured === true;
     restoreExistingPhotoPreview(); statusMessage("foodMessage","");
     mg("foodFormSection").hidden = false;
     mg("foodEditorFeedback").append(mg("foodMessage"));
@@ -537,7 +541,7 @@ function saveFood(event) {
         ensureCurrentManagement(ctx);
         const names = await foodTranslator.values(ctx);
         ensureCurrentManagement(ctx);
-        const payload = {...names,...descriptions,category_id,price,sort_order,is_visible:visible};
+        const payload = {...names,...descriptions,category_id,price,sort_order,is_visible:visible,is_featured:mg("foodFeatured").checked};
         if (remove) payload.image_url=null;
         let upload = null;
         if (file) { upload = await uploadFoodPhoto(file,ctx); payload.image_url = upload.url; }
