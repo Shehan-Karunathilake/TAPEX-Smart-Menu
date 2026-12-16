@@ -465,6 +465,20 @@ function restoreExistingPhotoPreview() {
     if (url && !remove) { mg("photoPreview").src=url; mg("photoPreview").hidden=false; }
     mg("photoStatus").textContent=remove ? "Photo will be removed from this item when saved." : url ? "Current photo will be kept unless replaced." : "No current photo.";
 }
+const foodDietFields = [["ingredients_note","foodIngredientsNote"],["allergen_note","foodAllergenNote"],["dietary_note","foodDietaryNote"]];
+// A recipe, description or note change requires the owner to reconfirm the notes.
+for (const id of [...foodDietFields.map(([,id])=>id), "foodNameEn", "foodCategory", "foodDescriptionEn"]) {
+    mg(id).addEventListener("input",()=>{ mg("foodDietaryConfirmed").checked = false; });
+    mg(id).addEventListener("change",()=>{ mg("foodDietaryConfirmed").checked = false; });
+}
+function foodDietValues() {
+    const notes = Object.fromEntries(foodDietFields.map(([key,id])=>[key,mg(id).value.trim() || null]));
+    if (Object.values(notes).some(value=>value && value.length>1000)) throw new Error("Dietary notes must be at most 1000 characters each.");
+    const confirmed = mg("foodDietaryConfirmed").checked;
+    if (!confirmed && Object.values(notes).some(Boolean)) throw new Error("Confirm the kitchen-verified notes before saving, or clear all three fields.");
+    if (confirmed && !Object.values(notes).some(Boolean)) throw new Error("Enter verified dietary information or leave confirmation unchecked.");
+    return {...notes,dietary_confirmed:confirmed};
+}
 function openFoodForm(food = null) {
     if (!mayOpenEditor("foodMessage")) return;
     if (!adminCategories.length) { statusMessage("foodMessage","Create a category first."); return; }
@@ -476,6 +490,8 @@ function openFoodForm(food = null) {
     mg("foodCategory").value = food?.category_id || (suggested!=="all" ? suggested : "");
     mg("foodSortOrder").value = food?.sort_order ?? nextFoodOrder(mg("foodCategory").value);
     resetDescriptions(food);
+    for (const [field,id] of foodDietFields) mg(id).value = food?.[field] || "";
+    mg("foodDietaryConfirmed").checked = food?.dietary_confirmed === true;
     mg("foodPrice").value = food?.price ?? "";
     mg("foodVisible").checked = food?.is_visible ?? false;
     mg("foodFeatured").checked = food?.is_featured === true;
@@ -535,13 +551,14 @@ function saveFood(event) {
         if (visible && !existing?.is_visible && !window.confirm("Make this item visible on the customer menu?")) return;
         const remove=mg("removeFoodPhoto").checked;
         if (remove && file) throw new Error("Choose either replacement or removal, not both.");
+        const dietary = foodDietValues();
         mg("saveFoodButton").textContent = "Saving...";
         const descriptions=await descriptionValues(ctx);
         if (descriptions===null) return;
         ensureCurrentManagement(ctx);
         const names = await foodTranslator.values(ctx);
         ensureCurrentManagement(ctx);
-        const payload = {...names,...descriptions,category_id,price,sort_order,is_visible:visible,is_featured:mg("foodFeatured").checked};
+        const payload = {...names,...descriptions,...dietary,category_id,price,sort_order,is_visible:visible,is_featured:mg("foodFeatured").checked};
         if (remove) payload.image_url=null;
         let upload = null;
         if (file) { upload = await uploadFoodPhoto(file,ctx); payload.image_url = upload.url; }
