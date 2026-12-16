@@ -1,4 +1,4 @@
-/* TAPEX — STEP 09.9A.3. Presentation only; no authentication or database writes. */
+/* TAPEX — STEP 09.9A.7. Presentation only; no authentication or database writes. */
 (() => {
     "use strict";
     const get = id => document.getElementById(id);
@@ -40,6 +40,23 @@
         return (typeof managementBusy !== "undefined" && managementBusy) ||
             !!logout?.disabled || !!accountDialog?.open;
     }
+    function focusCurrentSection() {
+        // When an editor is open, skip directly to its heading rather than its list.
+        const panel = get(current);
+        const editor = openEditor();
+        const target = editor && panel.contains(editor) ? editor : panel;
+        const heading = target.querySelector("h2, h3") || target;
+        heading.tabIndex = -1;
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:"start", behavior:"instant"});
+    }
+    const skip = get("workspaceSkip");
+    if (skip) {
+        skip.hidden = false;
+        skip.addEventListener("click", () => {
+            if (!dashboard.hidden && !accountDialog?.open && !drawer?.open) focusCurrentSection();
+        });
+    }
     function render(id, focus = false) {
         current = id;
         views.forEach(key => { get(key).hidden = key !== id; });
@@ -48,15 +65,12 @@
             else link.removeAttribute("aria-current");
         });
         if (sectionLabel) sectionLabel.textContent = names[id];
-        if (moreButton) moreButton.classList.toggle("is-active", !["overviewPanel", "foodPanel", "categoryPanel"].includes(id));
-        if (focus) {
-            const heading = get(id).querySelector("h2");
-            if (heading) {
-                heading.tabIndex = -1;
-                heading.focus({preventScroll:true});
-            }
-            get(id).scrollIntoView({block:"start", behavior:"instant"});
+        if (moreButton) {
+            const moreActive = !["overviewPanel", "foodPanel", "categoryPanel"].includes(id);
+            moreButton.classList.toggle("is-active", moreActive);
+            moreButton.setAttribute("aria-label", moreActive ? `More sections, current section: ${names[id]}` : "More sections");
         }
+        if (focus) focusCurrentSection();
     }
     function choose(id) {
         if (dashboard.hidden || !views.includes(id) || id === current) return;
@@ -142,7 +156,8 @@
         drawer.className = "workspace-mobile-drawer";
         drawer.setAttribute("aria-labelledby", "workspaceMobileDrawerTitle");
         drawer.innerHTML = `<div class="workspace-mobile-drawer-head"><h2 id="workspaceMobileDrawerTitle">Workspace navigation</h2><button type="button" id="workspaceMobileClose" class="workspace-mobile-icon" aria-label="Close navigation">${svg("close")}</button></div>`;
-        dashboard.prepend(mobileHeader);
+        if (skip) skip.after(mobileHeader);
+        else dashboard.prepend(mobileHeader);
         dashboard.append(bottom, drawer);
         menuButton = get("workspaceMobileMenu");
         moreButton = get("workspaceMobileMore");
