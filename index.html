@@ -136,6 +136,18 @@
         <p id="currencyNote" class="currency-note">All prices are in Sri Lankan rupees.</p>
         <a id="backToMenuLink" class="back-menu-link" href="#menuStart" hidden>Back to menu ↑</a>
     </main>
+    <section id="restaurantInfo" class="tapex-restaurant-info" aria-labelledby="restaurantInfoTitle" hidden>
+        <p id="restaurantInfoEyebrow" class="eyebrow">PLAN YOUR VISIT</p>
+        <h2 id="restaurantInfoTitle">Restaurant information</h2>
+        <div class="tapex-info-grid">
+            <div id="restaurantInfoLocationRow" hidden><h3 id="restaurantInfoLocationLabel">Location</h3><p id="restaurantInfoLocation"></p></div>
+            <div id="restaurantInfoHoursRow" hidden><h3 id="restaurantInfoHoursLabel">Opening hours (local time)</h3><p id="restaurantInfoHours" lang="en"></p></div>
+        </div>
+        <div class="tapex-info-actions">
+            <a id="restaurantInfoDirections" href="#" target="_blank" rel="noopener noreferrer" hidden>Get directions</a>
+            <a id="restaurantInfoPhone" href="#" hidden>Call restaurant</a>
+        </div>
+    </section>
     <footer class="footer">
         <p class="powered-by">POWERED BY</p>
         <h2 class="tapex-brand">TAPEX<span>.</span></h2>
@@ -155,6 +167,15 @@
                     <p id="fdPrice" class="fd-price"></p>
                     <p id="fdCurrency" class="fd-currency"></p>
                     <p id="fdDescription" class="fd-description" hidden></p>
+                    <section class="fd-dietary" aria-labelledby="fdDietaryTitle">
+                        <h3 id="fdDietaryTitle">Ingredients &amp; dietary information</h3>
+                        <div id="fdIngredientsRow" hidden><h4 id="fdIngredientsLabel">Ingredients</h4><p id="fdIngredientsNote" lang="en"></p></div>
+                        <div id="fdAllergenRow" hidden><h4 id="fdAllergenLabel">Allergens &amp; cross-contact</h4><p id="fdAllergenNote" lang="en"></p></div>
+                        <div id="fdDietaryRow" hidden><h4 id="fdDietaryLabel">Dietary notes</h4><p id="fdDietaryNote" lang="en"></p></div>
+                        <p id="fdDietarySource" class="fd-dietary-source" hidden>Kitchen-confirmed notes (English)</p>
+                        <p id="fdDietaryEmpty" class="fd-dietary-source" hidden>Detailed information has not been provided.</p>
+                        <p id="fdAllergyWarning" class="fd-allergy-warning">If you have an allergy or dietary requirement, confirm ingredients and cross-contact risks with restaurant staff before ordering. Missing information does not mean a dish is allergen-free.</p>
+                    </section>
                 </div>
             </div>
             <div class="fd-actions">
