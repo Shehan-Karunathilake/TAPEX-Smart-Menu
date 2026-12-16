@@ -79,3 +79,76 @@ body:has(#dashboardSection:not([hidden])) .brand { margin-bottom: 18px; }
     }
     body:has(#dashboardSection:not([hidden])) .admin-container { padding-bottom:76px; }
 }
+
+/* STEP 09.9A.2 — Mobile navigation. Existing desktop and login styles stay intact. */
+#dashboardSection .workspace-mobile-header,
+#dashboardSection .workspace-mobile-bottom,
+#dashboardSection .workspace-mobile-drawer:not([open]) { display:none; }
+#dashboardSection .workspace-mobile-drawer {
+    color:#f4f8fa; background:#08283e; border:0; border-right:1px solid #315267;
+    margin:0; padding:0; width:min(340px, calc(100% - 36px)); max-width:100%;
+    height:100%; height:100dvh; max-height:100%; overflow-y:auto;
+    overscroll-behavior:contain; box-shadow:12px 0 40px #0007;
+    padding:calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+#dashboardSection .workspace-mobile-drawer::backdrop { background:#000a; }
+#dashboardSection .workspace-mobile-drawer-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
+#dashboardSection .workspace-mobile-drawer-head h2 { font-size:16px; }
+#dashboardSection .workspace-mobile-drawer .workspace-sidebar { position:static; max-height:none; overflow:visible; padding:0; border:0; box-shadow:none; }
+#dashboardSection .workspace-mobile-drawer .workspace-nav,
+#dashboardSection .workspace-mobile-drawer .header-actions { display:flex; flex-direction:column; }
+#dashboardSection .workspace-mobile-drawer .workspace-nav a,
+#dashboardSection .workspace-mobile-drawer .header-actions a,
+#dashboardSection .workspace-mobile-drawer .header-actions button { font-size:14px; min-height:48px; }
+#dashboardSection .workspace-mobile-icon {
+    width:44px; height:44px; flex:0 0 44px; margin:0; padding:0;
+    border:1px solid #315267; border-radius:10px; background:#14384c; color:#32d6a1;
+}
+#dashboardSection .workspace-mobile-icon svg,
+#dashboardSection .workspace-mobile-bottom svg { width:22px; height:22px; flex:none; }
+#dashboardSection .workspace-mobile-header :focus-visible,
+#dashboardSection .workspace-mobile-bottom :focus-visible,
+#dashboardSection .workspace-mobile-drawer :focus-visible { outline:2px solid #d8b976; outline-offset:2px; }
+body:has(#dashboardSection .workspace-mobile-drawer[open]) { overflow:hidden; }
+@media (max-width:850px) {
+    body:has(#dashboardSection.workspace-mobile-ready:not([hidden])) .admin-container {
+        width:calc(100% - 24px); padding-top:0;
+        padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+    body:has(#dashboardSection.workspace-mobile-ready:not([hidden])) .admin-container > .brand { display:none; }
+    html:has(#dashboardSection.workspace-mobile-ready:not([hidden])) { scroll-padding-top:calc(76px + env(safe-area-inset-top, 0px)); scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px)); }
+    #dashboardSection.workspace-mobile-ready .workspace-shell > .workspace-sidebar,
+    #dashboardSection.workspace-mobile-ready .workspace-jump { display:none; }
+    #dashboardSection.workspace-mobile-ready .workspace-mobile-header {
+        position:sticky; top:0; z-index:25; display:flex; align-items:center; gap:10px;
+        margin:0 -12px 12px; padding:calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+        background:#08283e; border-bottom:1px solid #315267;
+    }
+    #dashboardSection .workspace-mobile-brand { flex:1; min-width:0; text-align:center; line-height:1.2; }
+    #dashboardSection .workspace-mobile-brand strong { display:block; color:#f4f8fa; font-size:23px; letter-spacing:2px; }
+    #dashboardSection .workspace-mobile-brand strong span { color:#32d6a1; }
+    #dashboardSection .workspace-mobile-brand small { display:block; font-size:10px; color:#d8b976; font-weight:700; letter-spacing:1px; }
+    #dashboardSection .workspace-mobile-brand .workspace-mobile-section { margin-top:4px; color:#adc4ce; font-size:11px; letter-spacing:0; overflow-wrap:anywhere; }
+    #dashboardSection.workspace-mobile-ready .workspace-mobile-bottom {
+        position:fixed; z-index:25; left:0; right:0; bottom:0;
+        display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px;
+        padding:5px max(8px, env(safe-area-inset-right, 0px)) calc(5px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+        border-top:1px solid #315267; background:#08283e; box-shadow:0 -8px 24px #0004;
+    }
+    #dashboardSection .workspace-mobile-bottom > :is(a,button) {
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+        min-width:0; min-height:54px; margin:0; padding:5px 2px; border:1px solid transparent;
+        background:transparent; border-radius:9px; color:#adc4ce; text-decoration:none;
+        font-size:11px; line-height:1.2; font-weight:650; overflow-wrap:anywhere;
+    }
+    #dashboardSection .workspace-mobile-bottom > [aria-current="page"],
+    #dashboardSection .workspace-mobile-bottom > .is-active { color:#32d6a1; background:#32d6a116; border-color:#32d6a150; }
+    #dashboardSection.workspace-mobile-ready .workspace-main { padding:12px; }
+    #dashboardSection.workspace-mobile-ready .dashboard-heading { padding-bottom:12px; }
+    #dashboardSection.workspace-mobile-ready .workspace-main > .management-panel,
+    #dashboardSection.workspace-mobile-ready .workspace-main > .workspace-overview { scroll-margin-top:4px; }
+}
+@media (max-width:850px) and (max-height:440px) {
+    #dashboardSection.workspace-mobile-ready .workspace-mobile-header { position:static; }
+    html:has(#dashboardSection.workspace-mobile-ready:not([hidden])) { scroll-padding-top:12px; }
+}
