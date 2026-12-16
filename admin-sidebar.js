@@ -1,4 +1,4 @@
-/* TAPEX — STEP 09.9A.2. Presentation only; no authentication or database writes. */
+/* TAPEX — STEP 09.9A.3. Presentation only; no authentication or database writes. */
 (() => {
     "use strict";
     const get = id => document.getElementById(id);
@@ -205,6 +205,40 @@
         if (drawer?.open) closeDrawer();
         choose(link.dataset.adminView);
     }));
+    // Mobile Overview: derive progress from the existing management statistics.
+    // No extra database requests, no duplicated food editor or authentication logic.
+    const quickAdd = get("workspaceAddFood");
+    const originalAdd = get("addFoodButton");
+    const countNodes = ["totalItems", "visibleItems", "hiddenItems"].map(get);
+    function syncOverview() {
+        const progress = get("workspaceVisibilityProgress");
+        const percent = get("workspaceVisibilityPercent");
+        const summary = get("workspaceVisibilitySummary");
+        if (progress && percent && summary && countNodes.every(Boolean)) {
+            const counts = countNodes.map(el => Number(el.textContent.trim()));
+            const [total, visible, hidden] = counts;
+            const valid = counts.every(n => Number.isSafeInteger(n) && n >= 0) && visible + hidden === total;
+            const ratio = valid && total > 0 ? visible / total * 100 : 0;
+            progress.value = ratio;
+            percent.textContent = valid && total > 0 ? `${ratio.toFixed(1)}%` : "—";
+            summary.textContent = valid ? `${visible} visible · ${hidden} hidden` : "Menu item counts unavailable";
+        }
+        if (quickAdd) quickAdd.disabled = dashboard.hidden || !originalAdd || originalAdd.disabled || busy() || !!openEditor();
+    }
+    quickAdd?.addEventListener("click", () => {
+        if (dashboard.hidden || busy() || openEditor() || !originalAdd || originalAdd.disabled) {
+            showNotice("Please finish the current operation or save or cancel the open editor first.");
+            return;
+        }
+        choose("foodPanel");
+        if (current === "foodPanel" && !dashboard.hidden && !busy() && !openEditor() && !originalAdd.disabled) originalAdd.click();
+    });
+    const overviewObserver = new MutationObserver(syncOverview);
+    countNodes.filter(Boolean).forEach(el => overviewObserver.observe(el, {childList:true, characterData:true, subtree:true}));
+    [dashboard, ...editors.map(get)].filter(Boolean).forEach(el => overviewObserver.observe(el, {attributes:true, attributeFilter:["hidden"]}));
+    [originalAdd, logout].filter(Boolean).forEach(el => overviewObserver.observe(el, {attributes:true, attributeFilter:["disabled"]}));
+    if (accountDialog) overviewObserver.observe(accountDialog, {attributes:true, attributeFilter:["open"]});
+    syncOverview();
     function syncSession() {
         const visible = !dashboard.hidden;
         if (visible === wasVisible) return;
