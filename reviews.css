@@ -30,60 +30,76 @@
     margin: 0 0 15px;
 }
 
-.review-links {
+/* Equal-width review actions, including when placed inside the desktop hero. */
+#reviewsSection.reviews > div.review-links {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
+    width: 100%;
+    max-width: 480px;
+    margin-inline: auto;
 }
 
-#googleLink,
-#tripadvisorLink,
-#whatsappLink {
+#reviewsSection.reviews .review-links > .review-link {
     display: inline-flex;
+    flex: 1 1 0;
     align-items: center;
     justify-content: center;
     gap: 8px;
-
-    min-height: 44px;
-    max-width: 100%;
-
-    padding: 10px 18px;
-
-    border: 1px solid transparent;
-    border-radius: 50px;
-
-    background: #f5faf9;
-    color: #08283e;
-
+    min-width: 0;
+    min-height: 52px;
+    max-width: 230px;
+    padding: 12px 14px;
+    border: 1px solid #416274;
+    border-radius: 14px;
+    background: #14384c;
+    color: #f4f8fa;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 650;
+    line-height: 1.35;
+    text-align: center;
+    overflow-wrap: anywhere;
     text-decoration: none;
-
-    transition:
-        background 0.2s ease,
-        color 0.2s ease;
+    box-shadow: 0 4px 12px #061e3026;
+    transition: background .2s ease, border-color .2s ease, color .2s ease;
 }
 
-#googleLink::before {
-    content: "★";
-    color: #c99837;
-    font-size: 18px;
-}
-
-#whatsappLink,
-#tripadvisorLink {
-    color: #087b58;
-}
-
-#googleLink:hover,
-#tripadvisorLink:hover,
-#whatsappLink:hover {
+/* Decorative, consistently sized icons. No external icon library needed. */
+#reviewsSection .review-link::before {
+    content: "";
+    display: block;
+    flex: 0 0 19px;
+    width: 19px;
+    height: 19px;
     background: #32d6a1;
-    color: #08283e;
+    -webkit-mask: var(--review-action-icon) center / contain no-repeat;
+    mask: var(--review-action-icon) center / contain no-repeat;
 }
 
+#googleLink {
+    --review-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='m12 3 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z'/%3E%3C/svg%3E");
+}
+#reviewsSection #googleLink::before { background: #d8b976; }
+#tripadvisorLink {
+    --review-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 0 1-8 8H5l1.5-4A8 8 0 1 1 20 11Z'/%3E%3Cpath d='M9 10h6M9 13h4'/%3E%3C/svg%3E");
+}
+#whatsappLink {
+    --review-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 0 1-8 8H5l1.5-4A8 8 0 1 1 20 11Z'/%3E%3Cpath d='M9 8c0 4 3 7 6 7l1-2-2-1-1 1-2-2 1-1-1-2z'/%3E%3C/svg%3E");
+}
+
+@media (hover: hover) {
+    #reviewsSection.reviews .review-links > .review-link:hover {
+        background: #1b4559;
+        border-color: #32d6a1;
+        color: #fff;
+    }
+}
+#reviewsSection.reviews .review-links > .review-link:active { background: #1b4559; border-color: #32d6a1; }
+
+/* Hidden optional links must not reserve layout space. */
+#reviewsSection .review-link[hidden] { display: none !important; }
 
 /* ==========================================
    GOOGLE REVIEWS SECTION
@@ -538,11 +554,17 @@
         padding: 8px 0;
     }
 
-    #googleLink,
-    #tripadvisorLink,
-    #whatsappLink {
+    #reviewsSection.reviews .review-links > .review-link {
+        min-height: 52px;
         font-size: 12px;
-        padding: 9px 14px;
+        padding: 10px 8px;
+        gap: 6px;
+    }
+
+    /* With three available links, WhatsApp stays on its own row. */
+    #reviewsSection .review-links:has(#googleLink:not([hidden])):has(#tripadvisorLink:not([hidden])) #whatsappLink:not([hidden]) {
+        flex: 0 0 100%;
+        max-width: none;
     }
 
     .guest-reviews {
