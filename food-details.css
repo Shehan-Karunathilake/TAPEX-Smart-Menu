@@ -113,3 +113,12 @@ html.fd-modal-open { overflow: hidden; }
     #foodDetailsDialog[open] { animation: none; }
     #foodGrid .fd-interactive { transition: none; }
 }
+
+/* STEP 09.10.6 — Kitchen-confirmed information; no inferred dietary claims. */
+#foodDetailsDialog .fd-dietary { margin-top:18px; border-top:1px solid #416274; padding-top:14px; overflow-wrap:anywhere; }
+#foodDetailsDialog .fd-dietary h3 { font-size:16px; color:#f4fafc; margin:0 0 10px; }
+#foodDetailsDialog .fd-dietary h4 { font-size:14px; color:#d8b976; margin:12px 0 4px; }
+#foodDetailsDialog .fd-dietary p { color:#c9dde5; margin:0; white-space:pre-wrap; line-height:1.55; font-size:14px; }
+#foodDetailsDialog .fd-dietary p.fd-dietary-source { margin-top:10px; font-size:13px; }
+#foodDetailsDialog .fd-dietary p.fd-allergy-warning { margin-top:12px; border-left:3px solid #d8b976; background:#08283e; padding:12px; border-radius:6px; color:#f4fafc; }
+
