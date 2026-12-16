@@ -11,3 +11,42 @@
 #settingsForm .checkbox-label { align-items:flex-start; }
 #settingsForm .checkbox-label input { margin-top:3px; }
 @media(max-width:700px) { .settings-media-grid { grid-template-columns:1fr; } }
+
+/* STEP 09.9A.6 — Native collapsible settings groups; all fields remain in the original form. */
+#settingsForm .settings-group { border:1px solid var(--line); border-radius:12px; background:var(--navy); min-width:0; margin:12px 0; }
+#settingsForm .settings-group > summary { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:54px; padding:12px; list-style:none; color:var(--text); border-radius:12px; }
+#settingsForm .settings-group > summary::-webkit-details-marker { display:none; }
+#settingsForm .settings-group > summary::after { content:""; width:9px; height:9px; border-right:2px solid var(--green); border-bottom:2px solid var(--green); transform:rotate(45deg); flex-shrink:0; margin-right:4px; }
+#settingsForm .settings-group[open] > summary::after { transform:rotate(225deg); }
+#settingsForm .settings-group[open] > summary { border-bottom:1px solid var(--line); border-radius:12px 12px 0 0; }
+#settingsForm .settings-group > summary strong { display:block; color:var(--text); font-size:15px; }
+#settingsForm .settings-group > summary small { display:block; font-size:12px; color:var(--muted); font-weight:400; }
+#settingsForm .settings-group-body { padding:12px; min-width:0; }
+#settingsForm .settings-media-grid { margin:0; }
+#settingsForm .settings-media { background:var(--bg); padding:12px; }
+#settingsForm .settings-publication { margin:0; padding:0; border:0; }
+#settingsForm .settings-publication .checkbox-label { min-height:44px; margin-top:0; }
+#settingsForm .settings-editor-actions { margin-top:14px; }
+#settingsForm .settings-editor-actions .form-actions { margin:0; }
+#settingsEditorFeedback .status { margin:0 0 8px; max-height:100px; overflow:auto; }
+#settingsForm .settings-editor-actions button { min-height:48px; }
+@media(max-width:850px) {
+    #settingsPanel .section-heading > button { width:100%; min-height:44px; }
+    #dashboardSection .workspace-main:has(#settingsForm:not([hidden])) .dashboard-heading { display:none; }
+    #settingsPanel:has(#settingsForm:not([hidden])) > .section-heading { display:none; }
+    #settingsPanel:has(#settingsForm:not([hidden])) { margin-top:0; padding:0; border:0; background:none; }
+    #settingsForm { margin:0; padding:10px; scroll-margin-top:4px; }
+    #settingsForm .settings-media-grid { grid-template-columns:minmax(0,1fr); }
+    #settingsForm input:not([type=checkbox]):not([type=file]) { font-size:16px; }
+    #settingsForm input[type=file] { padding:9px 6px; font-size:13px; }
+    #settingsForm .settings-media button { min-height:44px; }
+    #settingsForm .settings-media .checkbox-label { min-height:44px; }
+    #settingsForm .settings-editor-actions { position:sticky; bottom:calc(66px + env(safe-area-inset-bottom,0px)); z-index:10; background:var(--navy); border:1px solid #315267; border-radius:10px; padding:8px; box-shadow:0 -5px 18px #0005; }
+    #settingsForm .form-actions { grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:6px; }
+    #settingsForm .form-actions button { padding:8px 5px; font-size:13px; }
+    html:has(#settingsForm:not([hidden])) { scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom,0px)); }
+}
+@media(max-width:850px) and (max-height:480px) {
+    #settingsForm .settings-editor-actions { position:static; }
+    html:has(#settingsForm:not([hidden])) { scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)); }
+}
