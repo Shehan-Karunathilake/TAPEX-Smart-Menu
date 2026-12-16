@@ -1,4 +1,4 @@
-// TAPEX — Shared food/category management, Step 09.9A.5
+// TAPEX — Shared food/category management, Step 09.9A.7
 // Loaded before categories.js and admin.js. Existing auth remains in admin.js.
 const mg = id => document.getElementById(id);
 let adminFoods = [], adminCategories = [];
@@ -403,13 +403,14 @@ function renderAdminFoods() {
     foodPageRows = filtered.slice(start,start+FOOD_PAGE_SIZE);
     selectedFoodIds.clear();
     if (!filtered.length) { list.append(node("p","helper-text","No food items found.")); updateFoodSelection(); return; }
+    const cards = document.createDocumentFragment();
     for (const food of foodPageRows) {
         const card = node("article","admin-food-card"), c = cats.get(food.category_id);
         const placeholder = () => node("div","admin-food-photo photo-placeholder","No photo");
         let photo = placeholder();
         const url = validImageUrl(food.image_url);
         if (url) {
-            photo = node("img","admin-food-photo"); photo.alt = food.name_en; photo.loading = "lazy";
+            photo = node("img","admin-food-photo"); photo.alt = ""; photo.loading = "lazy"; photo.decoding = "async";
             photo.addEventListener("error",() => photo.replaceWith(placeholder()),{once:true}); photo.src = url;
         }
         const info = node("div","admin-food-info");
@@ -423,6 +424,8 @@ function renderAdminFoods() {
         info.append(details);
         const actions = node("div","food-actions");
         actions.append(createActionButton("Edit","secondary-btn",() => openFoodForm(food)),createActionButton(food.is_visible?"Hide":"Show","secondary-btn",() => toggleFoodVisibility(food)),createActionButton("Delete","delete-btn",() => deleteFood(food)));
+        // Keep visible button labels short, but identify the food for assistive technology.
+        [...actions.children].forEach(button => button.setAttribute("aria-label", `${button.textContent} ${food.name_en}`));
         const check = node("input","food-select"); check.type="checkbox"; check.value=food.id;
         check.setAttribute("aria-label",`Select ${food.name_en}`);
         check.addEventListener("change",()=>{
@@ -432,8 +435,9 @@ function renderAdminFoods() {
         });
         const checkTarget = node("label","food-select-target");
         checkTarget.append(check);
-        card.append(checkTarget,photo,info,actions); list.append(card);
+        card.append(checkTarget,photo,info,actions); cards.append(card);
     }
+    list.append(cards);
     updateFoodSelection();
 }
 // Both native pickers share a single selected file; no DataTransfer dependency.
@@ -620,8 +624,8 @@ mg("bulkShowFood").addEventListener("click",()=>bulkFoodVisibility(true));
 mg("bulkHideFood").addEventListener("click",()=>bulkFoodVisibility(false));
 const foodSelectionObserver = new MutationObserver(()=>updateFoodSelection());
 ["foodFormSection","categoryFormSection","settingsForm","reviewFormSection"].map(mg).filter(Boolean).forEach(el=>foodSelectionObserver.observe(el,{attributes:true,attributeFilter:["hidden"]}));
-mg("previousFoodPage").addEventListener("click",()=>{if(!managementBusy && foodPage>1){foodPage--;renderAdminFoods();mg("foodResultCount").scrollIntoView({block:"start"});}});
-mg("nextFoodPage").addEventListener("click",()=>{if(!managementBusy && foodPage<foodPageCount){foodPage++;renderAdminFoods();mg("foodResultCount").scrollIntoView({block:"start"});}});
+mg("previousFoodPage").addEventListener("click",()=>{if(!managementBusy && foodPage>1){foodPage--;renderAdminFoods();mg("foodResultCount").focus({preventScroll:true});mg("foodResultCount").scrollIntoView({block:"start"});}});
+mg("nextFoodPage").addEventListener("click",()=>{if(!managementBusy && foodPage<foodPageCount){foodPage++;renderAdminFoods();mg("foodResultCount").focus({preventScroll:true});mg("foodResultCount").scrollIntoView({block:"start"});}});
 mg("foodCategory").addEventListener("change",()=>{if(!mg("foodId").value) mg("foodSortOrder").value=nextFoodOrder(mg("foodCategory").value);});
 mg("foodForm").addEventListener("submit",saveFood);
 function selectFoodPhoto(event) {
