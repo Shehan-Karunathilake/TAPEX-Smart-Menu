@@ -265,3 +265,17 @@
     #signatureGrid .food-card { flex-basis: min(72%, 200px); }
 }
 @media (prefers-reduced-motion: reduce) { #signatureGrid .food-card { transition: none; } }
+
+/* STEP 09.10.6 — Public restaurant details, no extra requests. */
+#restaurantInfo[hidden], #restaurantInfo [hidden] { display:none !important; }
+#restaurantInfo { width:min(1120px,calc(100% - 32px)); margin:28px auto; padding:20px; border:1px solid #315267; border-radius:18px; background:#14384c; color:#f4fafc; overflow-wrap:anywhere; }
+#restaurantInfo h2 { margin:6px 0 16px; font-size:clamp(21px,4vw,28px); }
+#restaurantInfo .tapex-info-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+#restaurantInfo .tapex-info-grid > div { background:#08283e; padding:13px; border-radius:12px; min-width:0; }
+#restaurantInfo h3 { color:#d8b976; font-size:14px; margin:0 0 6px; }
+#restaurantInfo p { margin:0; white-space:pre-wrap; line-height:1.55; }
+#restaurantInfo .tapex-info-actions { display:flex; flex-wrap:wrap; gap:10px; }
+#restaurantInfo .tapex-info-actions a { display:flex; align-items:center; justify-content:center; min-height:44px; padding:10px 16px; margin-top:12px; border:1px solid #32d6a1; border-radius:10px; color:#32d6a1; text-decoration:none; font-weight:700; flex:1 1 160px; text-align:center; }
+#restaurantInfo .tapex-info-actions a:focus-visible { outline:2px solid #d8b976; outline-offset:3px; }
+@media(max-width:767px) { #restaurantInfo { padding:15px; margin:20px auto; } #restaurantInfo .tapex-info-grid { grid-template-columns:1fr; } }
+
