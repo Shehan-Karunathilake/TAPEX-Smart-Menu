@@ -1,4 +1,4 @@
-// TAPEX SMART MENU PRO — Customer Digital Menu v3.7 — Step 09.10.3
+// TAPEX SMART MENU PRO — Customer Digital Menu v3.8 — Step 09.10.4
 // Abey's Beach Restaurant | Supabase | EN / RU / ZH
 // Load after supabase.js, before reviews.js and restaurant-hero.js.
 
@@ -441,7 +441,7 @@
         return card;
     }
 
-    // Build once per fresh database response; retain per-field search semantics.
+    // Build once per fresh database response; allow multiword matches across indexed fields.
     function rebuildIndexes() {
         categoryById = new Map(categories.map(category => [category.id, category]));
         foodsByCategory = new Map();
@@ -460,7 +460,9 @@
     }
 
     function matchesSearch(food, query) {
-        return !query || (searchIndex.get(food.id) || []).some(value => value.includes(query));
+        if (!query) return true;
+        const fields = searchIndex.get(food.id) || [];
+        return query.split(/\s+/u).every(word => fields.some(value => value.includes(word)));
     }
 
     function cancelSearch() {
@@ -494,6 +496,7 @@
         grid.setAttribute("aria-busy", String(state === "loading"));
         $("currencyNote").hidden = true;
         $("menuCount").hidden = true;
+        $("cnResetSearch").hidden = true;
 
         if (state !== "ready") {
             status.textContent = state === "loading" ? t().loading :
@@ -538,6 +541,7 @@
         $("menuCount").textContent = language === "zh" ? `${shown} ${t().itemCount}` :
             language === "ru" ? `Позиций: ${shown}` : `${shown} ${shown === 1 ? "item" : "items"}`;
         $("menuCount").hidden = shown === 0;
+        $("cnResetSearch").hidden = shown !== 0 || (!query && selectedCategory === "all");
     }
 
     function renderAll() {
@@ -629,6 +633,16 @@
         });
 
         const search = $("searchInput");
+        $("cnResetSearch").addEventListener("click", () => {
+            composing = false;
+            search.value = "";
+            selectedCategory = "all";
+            updateCategoryButtons();
+            renderFoods();
+            search.dispatchEvent(new Event("input", {bubbles:true}));
+            $("menuStart").focus({preventScroll:true});
+            returnToMenuIfScrolled();
+        });
         search.addEventListener("compositionstart", () => { composing = true; cancelSearch(); });
         search.addEventListener("compositionend", () => { composing = false; scheduleSearch(); });
         search.addEventListener("input", event => { if (!event.isComposing) scheduleSearch(); });
