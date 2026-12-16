@@ -1,4 +1,4 @@
-/* TAPEX — STEP 09.7.4. Presentation only; never handles authentication or writes data. */
+/* TAPEX — STEP 09.9A.2. Presentation only; no authentication or database writes. */
 (() => {
     "use strict";
     const get = id => document.getElementById(id);
@@ -6,60 +6,203 @@
     const notice = get("workspaceNotice");
     const views = ["overviewPanel", "categoryPanel", "foodPanel", "settingsPanel", "reviewPanel", "reportsPanel"];
     if (!dashboard || !notice || views.some(id => !get(id))) return;
+    const sidebar = dashboard.querySelector(".workspace-sidebar");
+    const shell = dashboard.querySelector(".workspace-shell");
     const nav = [...dashboard.querySelectorAll(".workspace-nav [data-admin-view]")];
-    const links = [...dashboard.querySelectorAll("[data-admin-view]")];
     const editors = ["categoryFormSection", "foodFormSection", "settingsForm", "reviewFormSection"];
-    let current = "overviewPanel";
-    let wasVisible = false;
-    let firstOpen = true;
+    const names = {
+        overviewPanel:"Overview", categoryPanel:"Categories", foodPanel:"Food Items",
+        settingsPanel:"Restaurant Settings", reviewPanel:"Guest Reviews", reportsPanel:"Reports & Activity"
+    };
+    const mobile = window.matchMedia("(max-width:850px)");
+    const logout = get("logoutButton");
+    const account = get("openAccountButton");
+    const accountDialog = get("accountDialog");
+    let current = "overviewPanel", wasVisible = false, firstOpen = true;
+    let drawer = null, mobileHeader = null, bottom = null, sectionLabel = null;
+    let menuButton = null, moreButton = null, accountButton = null;
+    let drawerOpener = null, sidebarMarker = null;
 
     function setNotice(text = "") {
         notice.textContent = text;
         notice.hidden = !text;
     }
+    function showNotice(text) {
+        setNotice(text);
+        notice.tabIndex = -1;
+        notice.focus({preventScroll:true});
+        notice.scrollIntoView({block:"nearest"});
+    }
     function openEditor() {
         return editors.map(get).find(el => el && !el.hidden);
+    }
+    function busy() {
+        return (typeof managementBusy !== "undefined" && managementBusy) ||
+            !!logout?.disabled || !!accountDialog?.open;
     }
     function render(id, focus = false) {
         current = id;
         views.forEach(key => { get(key).hidden = key !== id; });
-        nav.forEach(link => {
+        [...nav, ...(bottom ? bottom.querySelectorAll("[data-admin-view]") : [])].forEach(link => {
             if (link.dataset.adminView === id) link.setAttribute("aria-current", "page");
             else link.removeAttribute("aria-current");
         });
+        if (sectionLabel) sectionLabel.textContent = names[id];
+        if (moreButton) moreButton.classList.toggle("is-active", !["overviewPanel", "foodPanel", "categoryPanel"].includes(id));
         if (focus) {
             const heading = get(id).querySelector("h2");
             if (heading) {
                 heading.tabIndex = -1;
                 heading.focus({preventScroll:true});
             }
-            // No animation: quick and accessible navigation on slow devices.
             get(id).scrollIntoView({block:"start", behavior:"instant"});
         }
     }
     function choose(id) {
         if (dashboard.hidden || !views.includes(id) || id === current) return;
-        const busy = typeof managementBusy !== "undefined" && managementBusy;
-        if (busy || get("logoutButton")?.disabled || get("accountDialog")?.open) {
-            setNotice("Please finish the current operation before changing sections.");
+        if (busy()) {
+            showNotice("Please finish the current operation before changing sections.");
             return;
         }
         const editor = openEditor();
         if (editor) {
-            setNotice("Please save or cancel the open editor before changing sections.");
-            // The existing form remains open and no edits are discarded.
             const panel = views.find(key => get(key).contains(editor));
             if (panel && panel !== current) render(panel);
-            // Keep the notice in view; the owner can scroll to the editor.
-            notice.scrollIntoView({block:"nearest"});
+            showNotice("Please save or cancel the open editor before changing sections.");
             return;
         }
         setNotice();
         render(id, true);
     }
+
+    // Reuse the actual sidebar nodes: no duplicate account/logout IDs or handlers.
+    function restoreSidebar() {
+        if (sidebarMarker && sidebar.parentNode !== shell) sidebarMarker.after(sidebar);
+    }
+    function setExpanded(value) {
+        [menuButton, moreButton].forEach(button => button?.setAttribute("aria-expanded", String(value)));
+    }
+    function closeDrawer(restoreFocus = true) {
+        if (!drawer?.open) return;
+        const opener = drawerOpener;
+        drawerOpener = null;
+        drawer.close();
+        restoreSidebar();
+        setExpanded(false);
+        if (restoreFocus && !dashboard.hidden && mobile.matches) opener?.focus({preventScroll:true});
+    }
+    function openDrawer(opener) {
+        if (!drawer || !mobile.matches || dashboard.hidden || drawer.open || accountDialog?.open) return;
+        drawerOpener = opener;
+        drawer.append(sidebar);
+        try {
+            drawer.showModal();
+            setExpanded(true);
+            get("workspaceMobileClose").focus();
+        } catch {
+            restoreSidebar();
+            setExpanded(false);
+            drawerOpener = null;
+            // Fall back to the existing in-page sidebar if native dialog cannot open.
+            dashboard.classList.remove("workspace-mobile-ready");
+            sidebar.scrollIntoView({block:"start"});
+        }
+    }
+    function makeMobileNavigation() {
+        if (!sidebar || !shell || typeof HTMLDialogElement === "undefined" ||
+            typeof HTMLDialogElement.prototype.showModal !== "function") return;
+        // The markup below is fixed application markup, not user or database input.
+        const icons = {
+            menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+            home:'<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>',
+            food:'<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M20 3c-4 2-5 6-5 10h5M20 3v18"/>',
+            categories:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+            account:'<circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+            close:'<path d="m6 6 12 12M18 6 6 18"/>'
+        };
+        const svg = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
+        sidebarMarker = document.createComment("TAPEX desktop sidebar position");
+        sidebar.before(sidebarMarker);
+        mobileHeader = document.createElement("header");
+        mobileHeader.className = "workspace-mobile-header";
+        mobileHeader.innerHTML = `
+            <button type="button" id="workspaceMobileMenu" class="workspace-mobile-icon" aria-label="Open navigation" aria-haspopup="dialog" aria-controls="workspaceMobileDrawer" aria-expanded="false">${svg("menu")}</button>
+            <div class="workspace-mobile-brand"><strong>TAPEX<span>.</span></strong><small>SMART MENU PRO</small><p class="workspace-mobile-section" id="workspaceMobileSection">Overview</p></div>
+            <button type="button" id="workspaceMobileAccount" class="workspace-mobile-icon" aria-label="Account and security" aria-haspopup="dialog" aria-controls="accountDialog">${svg("account")}</button>`;
+        bottom = document.createElement("nav");
+        bottom.className = "workspace-mobile-bottom";
+        bottom.setAttribute("aria-label", "Quick admin navigation");
+        bottom.innerHTML = `
+            <a href="#overviewPanel" data-admin-view="overviewPanel">${svg("home")}<span>Home</span></a>
+            <a href="#foodPanel" data-admin-view="foodPanel">${svg("food")}<span>Foods</span></a>
+            <a href="#categoryPanel" data-admin-view="categoryPanel">${svg("categories")}<span>Categories</span></a>
+            <button type="button" id="workspaceMobileMore" aria-haspopup="dialog" aria-controls="workspaceMobileDrawer" aria-expanded="false">${svg("menu")}<span>More</span></button>`;
+        drawer = document.createElement("dialog");
+        drawer.id = "workspaceMobileDrawer";
+        drawer.className = "workspace-mobile-drawer";
+        drawer.setAttribute("aria-labelledby", "workspaceMobileDrawerTitle");
+        drawer.innerHTML = `<div class="workspace-mobile-drawer-head"><h2 id="workspaceMobileDrawerTitle">Workspace navigation</h2><button type="button" id="workspaceMobileClose" class="workspace-mobile-icon" aria-label="Close navigation">${svg("close")}</button></div>`;
+        dashboard.prepend(mobileHeader);
+        dashboard.append(bottom, drawer);
+        menuButton = get("workspaceMobileMenu");
+        moreButton = get("workspaceMobileMore");
+        accountButton = get("workspaceMobileAccount");
+        sectionLabel = get("workspaceMobileSection");
+        [menuButton, moreButton].forEach(button => button.addEventListener("click", () => openDrawer(button)));
+        get("workspaceMobileClose").addEventListener("click", () => closeDrawer());
+        drawer.addEventListener("cancel", event => { event.preventDefault(); closeDrawer(); });
+        drawer.addEventListener("click", event => {
+            if (event.target !== drawer) return;
+            const r = drawer.getBoundingClientRect();
+            if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeDrawer();
+        });
+        drawer.addEventListener("close", () => {
+            if (drawer.open) return;
+            restoreSidebar();
+            setExpanded(false);
+        });
+        function openAccount(event) {
+            if (dashboard.hidden || !mobile.matches) return;
+            closeDrawer();
+            if (busy() || openEditor()) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                showNotice(busy() ? "Please finish the current operation first." : "Please save or cancel the open editor before opening account settings.");
+                return;
+            }
+            if (event.currentTarget === accountButton && account && !account.disabled) account.click();
+        }
+        accountButton.addEventListener("click", openAccount);
+        account?.addEventListener("click", openAccount, true);
+        logout?.addEventListener("click", event => {
+            if (!drawer.open) return;
+            closeDrawer();
+            if (busy() || openEditor()) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                showNotice(busy() ? "Please finish the current operation first." : "Please save or cancel the open editor before signing out.");
+            }
+        }, true);
+        const viewportChanged = () => {
+            if (!mobile.matches) {
+                const focusedMobileNav = drawer.open || mobileHeader.contains(document.activeElement) || bottom.contains(document.activeElement);
+                closeDrawer(false);
+                restoreSidebar();
+                if (focusedMobileNav && !dashboard.hidden && !accountDialog?.open) {
+                    nav.find(link => link.dataset.adminView === current)?.focus({preventScroll:true});
+                }
+            }
+        };
+        if (mobile.addEventListener) mobile.addEventListener("change", viewportChanged);
+        else mobile.addListener(viewportChanged);
+        dashboard.classList.add("workspace-mobile-ready");
+    }
+
+    makeMobileNavigation();
+    const links = [...dashboard.querySelectorAll("[data-admin-view]")];
     links.forEach(link => link.addEventListener("click", event => {
-        // Keep the actual href for a no-script fallback; use in-page routing when active.
         event.preventDefault();
+        if (drawer?.open) closeDrawer();
         choose(link.dataset.adminView);
     }));
     function syncSession() {
@@ -68,6 +211,7 @@
         wasVisible = visible;
         setNotice();
         if (!visible) {
+            closeDrawer(false);
             render("overviewPanel");
             return;
         }
@@ -76,21 +220,18 @@
         firstOpen = false;
     }
     new MutationObserver(syncSession).observe(dashboard, {attributes:true, attributeFilter:["hidden"]});
-    // Clear obsolete navigation warnings once the active editor is closed.
     const observer = new MutationObserver(() => {
-        if (!openEditor() && !(typeof managementBusy !== "undefined" && managementBusy) && !get("logoutButton")?.disabled) setNotice();
+        if (!openEditor() && !busy()) setNotice();
     });
     editors.map(get).filter(Boolean).forEach(el => observer.observe(el, {attributes:true, attributeFilter:["hidden"]}));
-    const logout = get("logoutButton");
     if (logout) observer.observe(logout, {attributes:true, attributeFilter:["disabled"]});
     const jump = get("workspaceJump");
     if (jump) {
         jump.hidden = false;
         jump.addEventListener("click", () => {
             if (dashboard.hidden) return;
-            const active = nav.find(link => link.dataset.adminView === current);
-            active?.focus({preventScroll:true});
-            dashboard.querySelector(".workspace-sidebar")?.scrollIntoView({block:"start", behavior:"instant"});
+            nav.find(link => link.dataset.adminView === current)?.focus({preventScroll:true});
+            sidebar?.scrollIntoView({block:"start", behavior:"instant"});
         });
     }
     render("overviewPanel");
