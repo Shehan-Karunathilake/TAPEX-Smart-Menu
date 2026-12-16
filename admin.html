@@ -183,13 +183,38 @@
                 </div>
             </div>
             <p id="foodMessage" class="status" role="status" aria-live="polite"></p>
-            <section id="foodFormSection" class="editor-panel" hidden>
-                <h3 id="formTitle">Add New Food Item</h3>
+            <section id="foodFormSection" class="editor-panel" aria-labelledby="formTitle" hidden>
+                <div class="food-editor-heading"><p class="eyebrow">MENU EDITOR</p><h3 id="formTitle" tabindex="-1">Add New Food Item</h3><p class="helper-text">Fields marked * are required.</p></div>
                 <form id="foodForm" method="post">
                     <input id="foodId" type="hidden">
                     <fieldset id="foodFields">
+                        <section class="food-editor-group" aria-labelledby="foodBasicsTitle">
+                            <h4 id="foodBasicsTitle">Item information</h4>
                         <label for="foodNameEn">Food name — English *</label>
                         <input id="foodNameEn" maxlength="150" required>
+                        <label for="foodCategory">Category *</label>
+                        <select id="foodCategory" required></select>
+                        <label for="foodPrice">Price (LKR) *</label>
+                        <input id="foodPrice" type="number" inputmode="decimal" min="0" max="99999999.99" step="0.01" required>
+                        <label for="foodSortOrder">Display order *</label>
+                        <input id="foodSortOrder" type="number" inputmode="numeric" min="0" max="2147483647" step="1" required>
+                        <p class="helper-text">Smaller numbers appear first within this category.</p>
+                        </section>
+                        <section class="food-editor-group food-editor-photo" aria-labelledby="foodPhotoTitle">
+                            <h4 id="foodPhotoTitle">Food photo <span>Optional</span></h4>
+                        <img id="photoPreview" class="photo-preview" alt="Food photo preview" hidden>
+                        <p class="helper-text">Choose a photo from your device or use the camera option on supported phones.</p>
+                        <div class="food-photo-inputs">
+                            <div class="food-photo-picker"><label for="foodImage" class="food-photo-picker-label">Choose from device</label><input id="foodImage" type="file" accept="image/jpeg,image/png,image/webp"></div>
+                            <div class="food-photo-picker food-camera-picker"><label for="foodCamera" class="food-photo-picker-label">Take photo</label><input id="foodCamera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></div>
+                        </div>
+                        <p class="helper-text">JPEG, PNG or WebP. New photos are optimized when saving (maximum 1600 px on the long edge, 5 MB upload limit). Existing photo is kept unless replaced.</p>
+                        <button id="discardNewPhoto" type="button" class="secondary-btn" hidden>Cancel selected photo</button>
+                        <label id="removePhotoLabel" class="checkbox-label" hidden><input id="removeFoodPhoto" type="checkbox"> Remove current photo when saving</label>
+                        <p id="photoStatus" class="helper-text" role="status" aria-live="polite"></p>
+                        </section>
+                        <section class="food-editor-group" aria-labelledby="foodLanguagesTitle">
+                            <h4 id="foodLanguagesTitle">Languages & descriptions</h4>
                         <div class="translation-box">
                             <h3>Automatic Translation</h3>
                             <p class="helper-text">Generate translations now or when saving.</p>
@@ -216,23 +241,16 @@
                                 <textarea id="foodDescriptionZh" lang="zh-CN" rows="4" maxlength="2000"></textarea>
                             </details>
                         </div>
-                        <label for="foodCategory">Category *</label>
-                        <select id="foodCategory" required></select>
-                        <label for="foodPrice">Price (LKR) *</label>
-                        <input id="foodPrice" type="number" min="0" max="99999999.99" step="0.01" required>
-                        <label for="foodSortOrder">Display order *</label>
-                        <input id="foodSortOrder" type="number" min="0" max="2147483647" step="1" required>
-                        <p class="helper-text">Smaller numbers appear first within this category.</p>
-                        <label for="foodImage">Food photo (up to 20 MB before optimization)</label>
-                        <input id="foodImage" type="file" accept="image/jpeg,image/png,image/webp">
-                        <p class="helper-text">JPEG, PNG or WebP. New photos are optimized when saving (maximum 1600 px on the long edge, 5 MB upload limit). Existing photo is kept unless replaced.</p>
-                        <img id="photoPreview" class="photo-preview" alt="Food photo preview" hidden>
-                        <button id="discardNewPhoto" type="button" class="secondary-btn" hidden>Cancel selected photo</button>
-                        <label id="removePhotoLabel" class="checkbox-label" hidden><input id="removeFoodPhoto" type="checkbox"> Remove current photo when saving</label>
-                        <p id="photoStatus" class="helper-text" role="status" aria-live="polite"></p>
+                        </section>
+                        <section class="food-editor-group food-editor-visibility" aria-labelledby="foodVisibilityTitle">
+                            <h4 id="foodVisibilityTitle">Customer menu visibility</h4>
                         <label class="checkbox-label" for="foodVisible"><input id="foodVisible" type="checkbox"> Show on customer menu</label>
                         <p class="helper-text">New food items start hidden until you choose to show them.</p>
-                        <div class="form-actions"><button id="saveFoodButton" type="submit">Save Food Item</button><button id="cancelFoodButton" type="button" class="secondary-btn">Cancel</button></div>
+                        </section>
+                        <div class="food-editor-actions">
+                            <div id="foodEditorFeedback"></div>
+                            <div class="form-actions"><button id="saveFoodButton" type="submit">Save Food Item</button><button id="cancelFoodButton" type="button" class="secondary-btn">Cancel</button></div>
+                        </div>
                     </fieldset>
                 </form>
             </section>
