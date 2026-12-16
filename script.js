@@ -1,4 +1,4 @@
-// TAPEX SMART MENU PRO — Customer Digital Menu v3.5 — Step 09.8.5
+// TAPEX SMART MENU PRO — Customer Digital Menu v3.6 — Step 09.10.2
 // Abey's Beach Restaurant | Supabase | EN / RU / ZH
 // Load after supabase.js, before reviews.js and restaurant-hero.js.
 
@@ -371,6 +371,7 @@
         card.className = "food-card";
         const name = localized(food);
         const description = localized(food, "description");
+        const priceText = `LKR ${priceFormatter.format(Number(food.price))}`;
 
         // No image URL? Render a compact text card without a placeholder.
         const imageUrl = safeUrl(food.image_url);
@@ -405,7 +406,7 @@
             trigger.textContent = name;
             trigger.setAttribute("aria-haspopup", "dialog");
             trigger.setAttribute("aria-controls", "foodDetailsDialog");
-            trigger.setAttribute("aria-label", `${t().details}: ${name}`);
+            trigger.setAttribute("aria-label", `${name} — ${priceText} — ${t().details}`);
             trigger.addEventListener("click", () => openFoodDetails(food, trigger, !card.classList.contains("no-image")));
             heading.append(trigger);
             card.classList.add("fd-interactive");
@@ -423,7 +424,7 @@
 
         const price = document.createElement("strong");
         price.className = "food-price";
-        price.textContent = `LKR ${priceFormatter.format(Number(food.price))}`;
+        price.textContent = priceText;
         if (interactive) {
             const priceRow = document.createElement("div");
             priceRow.className = "fd-price-row";
