@@ -1,4 +1,4 @@
-/* TAPEX Step 09.8.3 — compact cards and native food details dialog. */
+/* TAPEX Step 09.10.3 — native modal with responsive food details bottom sheet. */
 #foodGrid .fd-interactive { position: relative; isolation: isolate; cursor: pointer; transition: border-color 160ms ease, box-shadow 160ms ease; }
 #foodGrid .fd-card-trigger {
     appearance: none; border: 0; background: transparent; color: inherit;
@@ -17,48 +17,98 @@
 #foodGrid .fd-arrow { color: #32d6a1; font-size: 23px; line-height: 1; flex: none; }
 /* Keep descriptions intact, no artificial blank photo areas. */
 #foodGrid .fd-interactive .food-description { overflow-wrap: anywhere; }
+/* Native dialog stays in the top layer, above fixed customer navigation. */
 html.fd-modal-open { overflow: hidden; }
 #foodDetailsDialog:not([open]), #foodDetailsDialog [hidden] { display: none !important; }
 #foodDetailsDialog {
+    --fd-limit: calc(100vh - 28px);
+    --fd-limit: calc(100dvh - 28px);
     box-sizing: border-box; position: fixed; inset: 0; margin: auto;
     width: min(520px, calc(100% - 28px)); max-width: none;
-    max-height: calc(100% - 28px); max-height: calc(100dvh - 28px);
-    padding: 0; border: 1px solid #416274; border-radius: 22px;
-    background: #14384c; color: #f4fafc; overflow: auto;
+    max-height: var(--fd-limit); padding: 0;
+    border: 1px solid #416274; border-radius: 22px;
+    background: #14384c; color: #f4fafc; overflow: hidden;
     overscroll-behavior: contain; box-shadow: 0 24px 80px #0008;
     font-family: inherit; text-align: start;
 }
 #foodDetailsDialog[open] { animation: fd-enter 180ms ease-out both; }
 #foodDetailsDialog::backdrop { background: rgba(2, 12, 21, .78); }
-#foodDetailsDialog .fd-header {
-    position: sticky; top: 0; z-index: 2; display: flex; align-items: center;
-    justify-content: space-between; gap: 12px; padding: 12px 18px;
-    background: #08283e; border-bottom: 1px solid #ffffff14;
+#foodDetailsDialog .fd-panel {
+    display: flex; flex-direction: column; min-height: 0; min-width: 0;
+    max-height: calc(var(--fd-limit) - 2px);
 }
-#foodDetailsDialog .fd-label { color: #d8b976; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+#foodDetailsDialog .fd-header {
+    flex: none; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 12px 18px; background: #08283e;
+    border-bottom: 1px solid #ffffff14;
+}
+#foodDetailsDialog .fd-label {
+    color: #d8b976; font-size: 11px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; overflow-wrap: anywhere;
+}
 #foodDetailsDialog .fd-close {
     display: grid; place-items: center; width: 44px; height: 44px; flex: none;
     padding: 0; border: 1px solid #416274; background: #14384c;
     border-radius: 50%; color: #fff; font: 28px/1 system-ui, sans-serif; cursor: pointer;
 }
+/* Only the details body scrolls. Header and back action remain reachable. */
+#foodDetailsDialog .fd-scroll {
+    flex: 1 1 auto; min-height: 0; min-width: 0; overflow-y: auto;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+#foodDetailsDialog .fd-scroll:focus-visible { outline: 2px solid #d8b976; outline-offset: -3px; }
 #foodDetailsDialog .fd-photo { background: #061e30; }
 #foodDetailsDialog .fd-photo img {
     display: block; width: 100%; height: auto; max-height: 42vh;
     max-height: 42dvh; object-fit: contain; margin: 0 auto;
 }
 #foodDetailsDialog .fd-content { padding: 22px; }
-#foodDetailsDialog .fd-category { margin: 0 0 8px; color: #d8b976; font-size: 13px; font-weight: 600; }
+#foodDetailsDialog .fd-category { margin: 0 0 8px; color: #d8b976; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
 #foodDetailsDialog #fdName { margin: 0 0 12px; color: #fff; font-size: clamp(22px, 5vw, 30px); line-height: 1.25; overflow-wrap: anywhere; }
-#foodDetailsDialog .fd-description { margin: 0 0 18px; color: #c9dde5; font-size: 15px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+#foodDetailsDialog .fd-description { margin: 0; color: #c9dde5; font-size: 15px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
 #foodDetailsDialog .fd-price { margin: 0 0 4px; color: #32d6a1; font-size: 27px; font-weight: 750; overflow-wrap: anywhere; }
-#foodDetailsDialog .fd-currency { margin: 0 0 20px; color: #adc4ce; font-size: 12px; line-height: 1.5; }
+#foodDetailsDialog .fd-currency { margin: 0; color: #adc4ce; font-size: 12px; line-height: 1.5; }
+#foodDetailsDialog .fd-description:not([hidden]) { margin-top: 18px; }
+#foodDetailsDialog .fd-actions {
+    flex: none; padding: 12px 22px 18px; background: #14384c;
+    border-top: 1px solid #ffffff14;
+}
 #foodDetailsDialog .fd-back {
     width: 100%; min-height: 48px; padding: 12px 16px; border: 0; border-radius: 12px;
     background: #32d6a1; color: #061e30; font: inherit; font-weight: 750; cursor: pointer;
+    overflow-wrap: anywhere;
 }
 #foodDetailsDialog button:focus-visible { outline: 2px solid #d8b976; outline-offset: 3px; }
 @keyframes fd-enter { from { opacity: .5; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@media (max-width: 380px) { #foodDetailsDialog .fd-content { padding: 16px; } }
+/* Phones: bottom-aligned sheet, capped to keep a dismissible backdrop. */
+@media (max-width: 767px) {
+    #foodDetailsDialog {
+        --fd-limit: calc(100vh - 32px);
+        --fd-limit: calc(100dvh - max(32px, env(safe-area-inset-top, 0px) + 12px));
+        inset: auto 0 0; margin: 0 auto; width: 100%;
+        border-radius: 24px 24px 0 0; border-bottom: 0;
+    }
+    #foodDetailsDialog[open] { animation: fd-sheet-enter 220ms cubic-bezier(.2,.75,.25,1) both; }
+    #foodDetailsDialog .fd-header {
+        padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+    }
+    #foodDetailsDialog .fd-photo img { max-height: 34vh; max-height: 34dvh; }
+    #foodDetailsDialog .fd-content {
+        padding: 18px max(16px, env(safe-area-inset-right, 0px)) 20px max(16px, env(safe-area-inset-left, 0px));
+    }
+    #foodDetailsDialog .fd-description { font-size: 16px; }
+    #foodDetailsDialog .fd-actions {
+        padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+        background: #08283e;
+    }
+}
+/* Short viewports keep controls compact so the scroll area stays usable. */
+@media (max-height: 400px) {
+    #foodDetailsDialog .fd-header { padding-block: 6px; }
+    #foodDetailsDialog .fd-actions { padding-top: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+    #foodDetailsDialog .fd-photo img { max-height: 36vh; max-height: 36dvh; }
+}
+@keyframes fd-sheet-enter { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) {
     #foodDetailsDialog[open] { animation: none; }
     #foodGrid .fd-interactive { transition: none; }
