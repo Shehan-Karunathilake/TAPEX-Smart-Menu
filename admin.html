@@ -244,6 +244,18 @@
                             </details>
                         </div>
                         </section>
+                        <section class="food-editor-group" aria-labelledby="foodDietTitle">
+                            <h4 id="foodDietTitle">Ingredients &amp; dietary information (optional)</h4>
+                            <p class="helper-text">Enter only information verified by the kitchen for this exact dish, including relevant cross-contact risks. Do not guess or claim a dish is allergen-free. English text is shown in all languages; no automatic translation is used for these fields.</p>
+                            <label for="foodIngredientsNote">Ingredients (English)</label>
+                            <textarea id="foodIngredientsNote" rows="3" maxlength="1000"></textarea>
+                            <label for="foodAllergenNote">Allergens and cross-contact (English)</label>
+                            <textarea id="foodAllergenNote" rows="3" maxlength="1000"></textarea>
+                            <label for="foodDietaryNote">Dietary / preparation notes (English)</label>
+                            <textarea id="foodDietaryNote" rows="3" maxlength="1000"></textarea>
+                            <label class="checkbox-label" for="foodDietaryConfirmed"><input id="foodDietaryConfirmed" type="checkbox"> Kitchen has verified these notes for the current dish; publish them.</label>
+                            <p class="helper-text">These fields are public for visible dishes. Confirm verified notes before saving, or clear all three fields. Reconfirm after changing the dish or these notes. Customers are always advised to ask staff about allergies.</p>
+                        </section>
                         <section class="food-editor-group food-editor-visibility" aria-labelledby="foodVisibilityTitle">
                             <h4 id="foodVisibilityTitle">Customer menu visibility</h4>
                         <label class="checkbox-label" for="foodVisible"><input id="foodVisible" type="checkbox"> Show on customer menu</label>
@@ -296,6 +308,11 @@
                     <input id="settingsName" maxlength="150" required>
                     <label for="settingsLocation">Location</label>
                     <input id="settingsLocation" maxlength="250">
+                    <label for="settingsOpeningHours">Opening hours (English, local time)</label>
+                    <textarea id="settingsOpeningHours" rows="3" maxlength="500" placeholder="Enter the restaurant's confirmed hours"></textarea>
+                    <label for="settingsContactPhone">Public restaurant phone (international format)</label>
+                    <input id="settingsContactPhone" type="tel" autocomplete="tel" maxlength="16" placeholder="+94...">
+                    <p class="helper-text">Only enter a public business number approved for customer contact. Leave optional fields empty to hide them.</p>
                         </div>
                     </details>
                     <details class="settings-group" data-settings-group="media" open>
@@ -333,6 +350,9 @@
                     <input id="settingsGoogleReview" type="url" maxlength="2048" placeholder="https://g.page/r/.../review">
                     <label for="settingsGoogleProfile">Google profile / reviews URL</label>
                     <input id="settingsGoogleProfile" type="url" maxlength="2048" placeholder="https://maps.app.goo.gl/...">
+                    <label for="settingsDirections">Google Maps directions / place URL</label>
+                    <input id="settingsDirections" type="url" maxlength="2048" placeholder="https://www.google.com/maps/...">
+                    <p class="helper-text">Use the restaurant's verified Google Maps share or directions link.</p>
                     <label for="settingsTripadvisor">Tripadvisor listing URL</label>
                     <input id="settingsTripadvisor" type="url" maxlength="2048">
                     <label for="settingsWhatsapp">WhatsApp contact URL</label>
