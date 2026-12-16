@@ -1,4 +1,4 @@
-// TAPEX SMART MENU PRO — Customer Digital Menu v3.6 — Step 09.10.2
+// TAPEX SMART MENU PRO — Customer Digital Menu v3.7 — Step 09.10.3
 // Abey's Beach Restaurant | Supabase | EN / RU / ZH
 // Load after supabase.js, before reviews.js and restaurant-hero.js.
 
@@ -297,7 +297,7 @@
 
     function openFoodDetails(food, trigger, photoAvailable) {
         const dialog = $("foodDetailsDialog");
-        if (!dialog || typeof dialog.showModal !== "function" || dialog.open) return;
+        if (!dialog || typeof dialog.showModal !== "function" || document.querySelector("dialog[open]")) return;
         // Use the exact existing menu record, never guess ingredients or prices.
         const category = categoryById.get(food.category_id);
         const name = localized(food);
@@ -336,6 +336,7 @@
         if (detailPhoto?.complete && detailPhoto.naturalWidth) holder.hidden = false;
         document.documentElement.classList.add("fd-modal-open");
         dialog.scrollTop = 0;
+        dialog.querySelector(".fd-scroll")?.scrollTo({ top: 0, behavior: "instant" });
         $("fdClose").focus({ preventScroll: true });
     }
 
@@ -348,6 +349,7 @@
         dialog.addEventListener("pointerdown", event => {
             backdropPressed = event.target === dialog;
         });
+        dialog.addEventListener("pointercancel", () => { backdropPressed = false; });
         dialog.addEventListener("click", event => {
             if (backdropPressed && event.target === dialog) closeFoodDetails();
             backdropPressed = false;
