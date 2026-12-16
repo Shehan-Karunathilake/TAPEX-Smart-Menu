@@ -122,7 +122,7 @@
             </div>
             <p id="categoryMessage" class="status" role="status" aria-live="polite"></p>
             <section id="categoryFormSection" class="editor-panel" hidden>
-                <h3 id="categoryFormTitle">Add Category</h3>
+                <h3 id="categoryFormTitle" tabindex="-1">Add Category</h3>
                 <form id="categoryForm" method="post">
                     <input id="categoryId" type="hidden">
                     <fieldset id="categoryFields">
@@ -142,9 +142,9 @@
                             </details>
                         </div>
                         <label for="categorySortOrder">Display order *</label>
-                        <input id="categorySortOrder" type="number" min="0" max="2147483647" step="1" required>
+                        <input id="categorySortOrder" type="number" inputmode="numeric" min="0" max="2147483647" step="1" required>
                         <p class="helper-text">Smaller numbers appear first within each menu.</p>
-                        <div class="form-actions"><button id="saveCategoryButton" type="submit">Save Category</button><button id="cancelCategoryButton" type="button" class="secondary-btn">Cancel</button></div>
+                        <div class="category-editor-actions"><div id="categoryEditorFeedback"></div><div class="form-actions"><button id="saveCategoryButton" type="submit">Save Category</button><button id="cancelCategoryButton" type="button" class="secondary-btn">Cancel</button></div></div>
                     </fieldset>
                 </form>
             </section>
@@ -284,11 +284,19 @@
             <p id="settingsPublicationSummary" class="helper-text">Open settings to check publication status.</p>
             <form id="settingsForm" class="editor-panel" method="post" hidden>
                 <fieldset id="settingsFields">
-                    <h3>Restaurant information</h3>
+                    <h3 id="settingsEditorTitle" tabindex="-1">Edit restaurant settings</h3>
+                    <details class="settings-group" data-settings-group="info" open>
+                        <summary><span><strong>Restaurant information</strong><small>Name and location</small></span></summary>
+                        <div class="settings-group-body">
                     <label for="settingsName">Restaurant name *</label>
                     <input id="settingsName" maxlength="150" required>
                     <label for="settingsLocation">Location</label>
                     <input id="settingsLocation" maxlength="250">
+                        </div>
+                    </details>
+                    <details class="settings-group" data-settings-group="media" open>
+                        <summary><span><strong>Logo & cover images</strong><small>Manage restaurant branding</small></span></summary>
+                        <div class="settings-group-body">
                     <div class="settings-media-grid">
                         <section class="settings-media">
                             <h3>Restaurant logo</h3>
@@ -307,10 +315,15 @@
                             <p id="settingsCoverStatus" class="helper-text" role="status"></p>
                             <button id="settingsCoverDiscard" type="button" class="secondary-btn" hidden>Cancel selected file</button>
                             <label class="checkbox-label" for="settingsCoverRemove"><input id="settingsCoverRemove" type="checkbox"> Remove current cover on save</label>
-                            <p class="helper-text">A saved cover becomes the first slideshow photo. The four original restaurant photos remain.</p>
+                            <p class="helper-text">A saved cover becomes the first slideshow photo. The 14 built-in restaurant photos remain.</p>
                         </section>
                     </div>
-                    <h3 class="settings-subheading">Customer links</h3>
+                        </div>
+                    </details>
+                    <details class="settings-group" data-settings-group="links" open>
+                        <summary><span><strong>Customer links</strong><small>Google, Tripadvisor and WhatsApp</small></span></summary>
+                        <div class="settings-group-body">
+
                     <p class="helper-text">Use official HTTPS links. Leave a field empty to remove its button.</p>
                     <label for="settingsGoogleReview">Google review submission URL</label>
                     <input id="settingsGoogleReview" type="url" maxlength="2048" placeholder="https://g.page/r/.../review">
@@ -320,12 +333,18 @@
                     <input id="settingsTripadvisor" type="url" maxlength="2048">
                     <label for="settingsWhatsapp">WhatsApp contact URL</label>
                     <input id="settingsWhatsapp" type="url" maxlength="2048" placeholder="https://wa.me/...">
+                        </div>
+                    </details>
+                    <details class="settings-group" data-settings-group="publication" open>
+                        <summary><span><strong>Public menu access</strong><small>Control menu publication</small></span></summary>
+                        <div class="settings-group-body">
                     <div class="settings-publication">
-                        <h3>Public menu access</h3>
                         <label class="checkbox-label" for="settingsPublished"><input id="settingsPublished" type="checkbox"> Restaurant menu published</label>
                         <p class="helper-text">Changing this does not show hidden items or activate the imported menu. Unpublishing stops public menu data access after refresh; public image files and static page branding remain accessible.</p>
                     </div>
-                    <div class="form-actions"><button id="saveSettingsButton" type="submit">Save Settings</button><button id="cancelSettingsButton" type="button" class="secondary-btn">Cancel</button></div>
+                        </div>
+                    </details>
+                    <div class="settings-editor-actions"><div id="settingsEditorFeedback"></div><div class="form-actions"><button id="saveSettingsButton" type="submit">Save Settings</button><button id="cancelSettingsButton" type="button" class="secondary-btn">Cancel</button></div></div>
                 </fieldset>
             </form>
         </section>
