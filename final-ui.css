@@ -122,3 +122,113 @@
 /* On short landscape screens don't let sticky controls consume the viewport. */
 @media (max-height: 480px) { .menu-navigation-shell { position: static; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
+
+
+/* TAPEX Step 09.10.2 — Premium mobile menu cards.
+   Scoped to the existing food grid; desktop and detail dialog stay unchanged. */
+@media (max-width: 767px) {
+    #foodGrid, #foodGrid .menu-category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 10px;
+    }
+    #foodGrid .menu-category-group { min-width: 0; }
+    #foodGrid .menu-category-heading {
+        margin: 18px 0 10px;
+        padding: 0 0 8px;
+        font-size: 18px;
+        line-height: 1.4;
+        letter-spacing: .01em;
+    }
+    #foodGrid .food-card {
+        border-radius: 14px;
+        border: 1px solid #315267;
+        background: #14384c;
+        box-shadow: 0 3px 10px #0002;
+        min-width: 0;
+        min-height: 0;
+        height: auto;
+    }
+    #foodGrid .food-card .food-photo {
+        aspect-ratio: 4 / 3;
+        background: #103044;
+        border-bottom: 1px solid #ffffff0d;
+    }
+    #foodGrid .food-card .food-photo img {
+        width: 100%; height: 100%;
+        object-fit: cover; object-position: center;
+    }
+    #foodGrid .food-card .food-info {
+        padding: 10px 11px 12px;
+        gap: 0;
+        flex: 1 1 auto;
+    }
+    #foodGrid .food-card .food-name {
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.4;
+        margin: 0 0 6px;
+        overflow-wrap: anywhere;
+    }
+    #foodGrid .food-card:not(.no-image) .food-name { min-height: 2.8em; }
+    #foodGrid .food-card .food-description {
+        font-size: 12px;
+        line-height: 1.55;
+        margin: 0 0 8px;
+        color: #c1d5de;
+        overflow-wrap: anywhere;
+    }
+    /* Only shorten the preview when the full description is accessible. */
+    #foodGrid .fd-interactive .food-description {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
+    #foodGrid .food-card .food-price {
+        color: #65e8bd;
+        font-size: clamp(15px, 4vw, 18px);
+        font-weight: 750;
+        line-height: 1.35;
+        padding: 0;
+        margin: 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    #foodGrid .food-card .fd-price-row {
+        margin-top: auto;
+        padding-top: 8px;
+        border-top: 1px solid #ffffff14;
+        align-items: center;
+        gap: 5px;
+        min-height: 33px;
+    }
+    #foodGrid .food-card .fd-arrow {
+        display: grid;
+        place-items: center;
+        width: 24px; height: 24px;
+        background: #08283e;
+        border: 1px solid #315267;
+        border-radius: 50%;
+        color: #65e8bd;
+        font-size: 20px;
+        line-height: 1;
+    }
+    /* A missing or failed photo uses a compact text-only card. */
+    #foodGrid .food-card.no-image {
+        align-self: start;
+        border-left: 2px solid #32d6a180;
+    }
+    #foodGrid .food-card.no-image .food-info { padding: 11px; }
+    #foodGrid .food-card.no-image .food-name { min-height: 0; }
+    #foodGrid .fd-interactive:active { border-color: #32d6a1; }
+    #foodGrid .fd-interactive:focus-within {
+        outline: 2px solid #d8b976;
+        outline-offset: 2px;
+    }
+}
+@media (max-width: 350px) {
+    #foodGrid, #foodGrid .menu-category-grid { grid-template-columns: minmax(0, 1fr); }
+    #foodGrid .food-card:not(.no-image) .food-name { min-height: 0; }
+    #foodGrid .food-card .food-info { padding: 12px; }
+}
