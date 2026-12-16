@@ -5,6 +5,21 @@
     const fields = "id,name,location,logo_url,cover_url,google_review_url,google_profile_url,tripadvisor_url,whatsapp_url,is_published";
     const msg = (text, ok=false) => statusMessage("settingsMessage",text,ok);
     let current = null;
+    const form = mg("settingsForm");
+    const mobile = window.matchMedia("(max-width:850px)");
+    const feedback = mg("settingsMessage");
+    const feedbackHome = feedback.parentNode;
+    const feedbackNext = feedback.nextSibling;
+    const groups = [...form.querySelectorAll(".settings-group")];
+    let editorOpener = null;
+    function resetGroups() {
+        groups.forEach(group => { group.open = !mobile.matches || ["info","publication"].includes(group.dataset.settingsGroup); });
+    }
+    // Reveal collapsed controls before the browser tries to focus an invalid field.
+    form.addEventListener("invalid", event => {
+        const group = event.target.closest(".settings-group");
+        if (group) group.open = true;
+    }, true);
     const media = [
         {key:"logo_url",prefix:"settingsLogo",folder:"logo",objectUrl:null},
         {key:"cover_url",prefix:"settingsCover",folder:"cover",objectUrl:null}
@@ -51,10 +66,15 @@
         mg("settingsPublicationSummary").textContent=record?`Public menu: ${record.is_published?"Published":"Unpublished"}`:"Open settings to check publication status.";
     }
     function closeEditor() {
+        const wasOpen = !form.hidden;
         media.forEach(m=>{revoke(m);el(m,"Preview").removeAttribute("src");el(m,"Preview").hidden=true;el(m,"Discard").hidden=true;el(m,"Status").textContent="";});
         mg("settingsForm").reset(); mg("settingsForm").hidden=true;
         mg("saveSettingsButton").textContent="Save Settings";
         current=null;
+        feedbackHome.insertBefore(feedback,feedbackNext);
+        resetGroups();
+        const opener = editorOpener; editorOpener = null;
+        if (wasOpen && opener?.isConnected && !mg("dashboardSection").hidden && !mg("settingsPanel").hidden) opener.focus({preventScroll:true});
     }
     function resetRestaurantSettings() {
         closeEditor(); msg(""); publicationText(null);
@@ -62,19 +82,23 @@
     window.resetRestaurantSettings=resetRestaurantSettings;
     async function openEditor() {
         if (!mayOpenEditor("settingsMessage")) return;
+        const opener = document.activeElement;
         await runManagementAction(async ctx=>{
             const {data,error}=await db.from("restaurants").select(fields).eq("id",ctx.restaurantId).single();
             ensureCurrentManagement(ctx); if(error) throw error;
             if(!data) throw new Error("Restaurant settings not found.");
-            closeEditor(); current=data;
+            closeEditor(); current=data; editorOpener=opener;
             mg("settingsName").value=data.name||"";
             mg("settingsLocation").value=data.location||"";
             linkFields.forEach(([id,key])=>mg(id).value=data[key]||"");
             mg("settingsPublished").checked=data.is_published===true;
             publicationText(data);
             media.forEach(preview);
-            mg("settingsForm").hidden=false;
-            mg("settingsForm").scrollIntoView({block:"start"});
+            resetGroups();
+            mg("settingsEditorFeedback").append(feedback);
+            form.hidden=false;
+            form.scrollIntoView({block:"start"});
+            mg("settingsEditorTitle").focus({preventScroll:true});
         },"settingsMessage");
     }
     async function uploadBranding(file,m,ctx) {
@@ -99,7 +123,10 @@
             linkFields.forEach(([id,key,label,kind])=>{
                 const value=mg(id).value.trim();
                 // Preserve unchanged legacy links, including links from other supported regional domains.
-                if(value!==String(snapshot[key]||"")) payload[key]=validatedLink(value,label,kind);
+                if(value!==String(snapshot[key]||"")) {
+                    try { payload[key]=validatedLink(value,label,kind); }
+                    catch (error) { mg(id).closest(".settings-group").open=true; throw error; }
+                }
             });
             for(const m of media) {
                 const file=el(m,"File").files[0];
