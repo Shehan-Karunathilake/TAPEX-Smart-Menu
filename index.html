@@ -7,9 +7,11 @@
     <meta name="theme-color" content="#08283E">
     <title>Abey's Beach Restaurant | Digital Menu</title>
     <link rel="icon" href="data:,">
-    <!-- Start loading the first high-resolution slideshow photo early. -->
+    <!-- Preload only the first photo variant for the current viewport. -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preload" as="image" type="image/webp" href="assets/abeys/hero-enhanced/beach-seating.webp" fetchpriority="high">
+    <link rel="preconnect" href="https://zkqxykiycyzryswrlndo.supabase.co" crossorigin>
+    <link rel="preload" as="image" type="image/webp" href="assets/abeys/hero-enhanced/beach-seating-mobile.webp" media="(max-width: 767px)" fetchpriority="high">
+    <link rel="preload" as="image" type="image/webp" href="assets/abeys/hero-enhanced/beach-seating.webp" media="not all and (max-width: 767px)" fetchpriority="high">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="reviews.css">
     <link rel="stylesheet" href="restaurant-hero.css">
