@@ -7,6 +7,12 @@
     const sectionFilter = () => mg("categoryFilter").value;
     const nextOrder = section => Math.min(2147483647,Math.max(0,...adminCategories.filter(c => categorySection(c)===section).map(c => Number(c.sort_order)||0))+1);
 
+    const mobile = window.matchMedia("(max-width:850px)");
+    let editorOpener = null;
+    const feedback = mg("categoryMessage");
+    const feedbackHome = feedback.parentNode;
+    const feedbackNext = feedback.nextSibling;
+
     function renderCategoryManagement() {
         const list = mg("categoryList"); list.replaceChildren();
         let shown = 0;
@@ -21,7 +27,10 @@
                 const card = node("article","category-admin-card");
                 const order = node("div","category-order",String(category.sort_order)); order.title = "Display order";
                 const info = node("div","category-admin-info");
-                info.append(node("h3","",category.name_en),node("p","",`RU: ${category.name_ru || "Not translated"}`),node("p","",`ZH: ${category.name_zh || "Not translated"}`),node("p","category-item-count",`${foods.length} items · ${visible} visible · ${foods.length-visible} hidden`));
+                const translations = node("details","category-card-translations");
+                translations.open = !mobile.matches;
+                translations.append(node("summary","","Translations"),node("p","",`RU: ${category.name_ru || "Not translated"}`),node("p","",`ZH: ${category.name_zh || "Not translated"}`));
+                info.append(node("h3","",category.name_en),node("p","category-item-count",`${foods.length} items · ${visible} visible · ${foods.length-visible} hidden`),translations);
                 const actions = node("div","category-actions");
                 actions.append(createActionButton("Edit","secondary-btn",() => openCategoryForm(category)),createActionButton("Delete","delete-btn",() => deleteCategory(category)));
                 card.append(order,info,actions); list.append(card); shown++;
@@ -31,17 +40,24 @@
     }
     function openCategoryForm(category=null) {
         if (!mayOpenEditor("categoryMessage")) return;
+        editorOpener = document.activeElement;
         mg("categoryForm").reset(); translator.reset(category);
         const section = category ? categorySection(category) : sectionFilter()==="breakfast" ? "breakfast" : "main";
         mg("categoryId").value = category?.id || "";
         mg("categoryFormTitle").textContent = category ? "Edit Category" : "Add Category";
         mg("categoryMenuSection").value = section;
         mg("categorySortOrder").value = category?.sort_order ?? nextOrder(section);
+        mg("categoryEditorFeedback").append(feedback);
         mg("categoryFormSection").hidden = false; message("");
-        mg("categoryFormSection").scrollIntoView({block:"start"}); mg("categoryNameEn").focus({preventScroll:true});
+        mg("categoryFormSection").scrollIntoView({block:"start"});
+        mg(mobile.matches ? "categoryFormTitle" : "categoryNameEn").focus({preventScroll:true});
     }
     function closeCategoryForm() {
+        const wasOpen = !mg("categoryFormSection").hidden;
         mg("categoryForm").reset(); mg("categoryId").value=""; translator.reset(null); mg("categoryFormSection").hidden=true;
+        feedbackHome.insertBefore(feedback,feedbackNext);
+        const opener = editorOpener; editorOpener = null;
+        if (wasOpen && opener?.isConnected && !mg("dashboardSection").hidden && !mg("categoryPanel").hidden) opener.focus({preventScroll:true});
     }
     async function linkedFoodCount(ctx,id) {
         ensureCurrentManagement(ctx);
@@ -98,6 +114,9 @@
     mg("categoryFilter").addEventListener("change",renderCategoryManagement);
     mg("categoryMenuSection").addEventListener("change",() => { if (!mg("categoryId").value) mg("categorySortOrder").value=nextOrder(mg("categoryMenuSection").value); });
     mg("categoryForm").addEventListener("submit",saveCategory);
+    mobile.addEventListener?.("change", () => {
+        document.querySelectorAll(".category-card-translations").forEach(detail => { detail.open = !mobile.matches; });
+    });
     window.renderCategoryManagement = renderCategoryManagement;
     window.resetCategoryManagement = resetCategoryManagement;
     console.info("TAPEX Category Management initialized.");
