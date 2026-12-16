@@ -1,4 +1,4 @@
-// TAPEX SMART MENU PRO — Customer Digital Menu v3.8 — Step 09.10.4
+// TAPEX SMART MENU PRO — Customer Digital Menu v3.9 — Step 09.10.5
 // Abey's Beach Restaurant | Supabase | EN / RU / ZH
 // Load after supabase.js, before reviews.js and restaurant-hero.js.
 
@@ -9,6 +9,7 @@
     const LANGUAGE_KEY = "tapex-language";
     const PAGE_SIZE = 200;
     const SEARCH_DELAY = 120;
+    const SIGNATURE_LIMIT = 6;
     const $ = id => document.getElementById(id);
 
     const translations = {
@@ -41,7 +42,10 @@
             backToMenu: "Back to menu",
             itemCount: "items",
             details: "Food details",
-            closeDetails: "Close food details"
+            closeDetails: "Close food details",
+            signatureEyebrow: "RESTAURANT SELECTION",
+            signatureTitle: "Signature Dishes",
+            signatureHint: "Explore our featured dishes. Scroll sideways for more."
         },
         ru: {
             welcome: "ДОБРО ПОЖАЛОВАТЬ В",
@@ -72,7 +76,10 @@
             backToMenu: "К меню",
             itemCount: "позиций",
             details: "О блюде",
-            closeDetails: "Закрыть описание блюда"
+            closeDetails: "Закрыть описание блюда",
+            signatureEyebrow: "ВЫБОР РЕСТОРАНА",
+            signatureTitle: "Фирменные блюда",
+            signatureHint: "Наши избранные блюда. Листайте вбок, чтобы увидеть больше."
         },
         zh: {
             welcome: "欢迎来到",
@@ -103,7 +110,10 @@
             backToMenu: "返回菜单",
             itemCount: "道菜品",
             details: "菜品详情",
-            closeDetails: "关闭菜品详情"
+            closeDetails: "关闭菜品详情",
+            signatureEyebrow: "餐厅精选",
+            signatureTitle: "招牌菜",
+            signatureHint: "探索精选菜品，横向滑动查看更多。"
         }
     };
 
@@ -483,6 +493,28 @@
         searchTimer = setTimeout(flushSearch, SEARCH_DELAY);
     }
 
+    function renderSignature(query) {
+        const section = $("signatureSection");
+        const grid = $("signatureGrid");
+        grid.replaceChildren();
+        section.hidden = true;
+        // Recommendations never bypass the current menu or public visibility.
+        // Hide the extra row during search or category filtering.
+        if (state !== "ready" || query || selectedCategory !== "all") return;
+        const featured = foods.filter(food => food.is_featured === true && food.is_visible === true &&
+            (categoryById.get(food.category_id)?.menu_section || "main") === selectedSection)
+            .slice(0, SIGNATURE_LIMIT);
+        if (!featured.length) return;
+        $("signatureEyebrow").textContent = t().signatureEyebrow;
+        $("signatureTitle").textContent = t().signatureTitle;
+        $("signatureHint").textContent = t().signatureHint;
+        const fragment = document.createDocumentFragment();
+        featured.forEach(food => fragment.append(makeFoodCard(food)));
+        grid.append(fragment);
+        section.hidden = false;
+        grid.scrollLeft = 0;
+    }
+
     function renderFoods() {
         cancelSearch();
         renderedQuery = normalize($("searchInput").value);
@@ -490,6 +522,7 @@
         const status = $("status");
         closeFoodDetails();
         grid.replaceChildren();
+        renderSignature(renderedQuery);
         $("categoryInformation").hidden = true;
         $("categoryDescription").hidden = true;
         status.classList.toggle("is-error", state === "error");
@@ -586,7 +619,7 @@
                     .eq("restaurant_id", restaurant.id)
                     .order("sort_order").order("name_en").order("id")),
                 fetchAll(() => db.from("menu_items")
-                    .select("id,category_id,name_en,name_ru,name_zh,description_en,description_ru,description_zh,price,image_url,is_visible,sort_order")
+                    .select("id,category_id,name_en,name_ru,name_zh,description_en,description_ru,description_zh,price,image_url,is_visible,sort_order,is_featured")
                     .eq("restaurant_id", restaurant.id)
                     .eq("is_visible", true)
                     .order("sort_order").order("name_en").order("id"))
