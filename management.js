@@ -1,9 +1,11 @@
-// TAPEX — Shared food/category management, Step 09.9A.4
+// TAPEX — Shared food/category management, Step 09.9A.5
 // Loaded before categories.js and admin.js. Existing auth remains in admin.js.
 const mg = id => document.getElementById(id);
 let adminFoods = [], adminCategories = [];
 let managementBusy = false, managementSession = 0;
 let previewObjectUrl = null;
+let selectedFoodPhoto = null;
+let foodEditorOpener = null;
 let foodPage = 1;
 const FOOD_PAGE_SIZE = 25;
 let foodPageRows = [];
@@ -434,6 +436,14 @@ function renderAdminFoods() {
     }
     updateFoodSelection();
 }
+// Both native pickers share a single selected file; no DataTransfer dependency.
+function clearFoodPhotoSelection() {
+    selectedFoodPhoto = null;
+    mg("foodImage").value = "";
+    mg("foodCamera").value = "";
+}
+const foodMessageAnchor = document.createComment("Food message home");
+mg("foodMessage").before(foodMessageAnchor);
 function clearPhotoPreview() {
     if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
     previewObjectUrl = null; mg("photoPreview").removeAttribute("src"); mg("photoPreview").hidden = true;
@@ -451,7 +461,8 @@ function restoreExistingPhotoPreview() {
 function openFoodForm(food = null) {
     if (!mayOpenEditor("foodMessage")) return;
     if (!adminCategories.length) { statusMessage("foodMessage","Create a category first."); return; }
-    mg("foodForm").reset(); clearPhotoPreview(); foodTranslator.reset(food);
+    foodEditorOpener = document.activeElement;
+    mg("foodForm").reset(); clearFoodPhotoSelection(); clearPhotoPreview(); foodTranslator.reset(food);
     mg("foodId").value = food?.id || "";
     mg("formTitle").textContent = food ? "Edit Food Item" : "Add New Food Item";
     const suggested = mg("foodCategoryFilter").value;
@@ -462,13 +473,24 @@ function openFoodForm(food = null) {
     mg("foodVisible").checked = food?.is_visible ?? false;
     restoreExistingPhotoPreview(); statusMessage("foodMessage","");
     mg("foodFormSection").hidden = false;
+    mg("foodEditorFeedback").append(mg("foodMessage"));
     clearFoodSelection();
-    mg("foodFormSection").scrollIntoView({block:"start"}); mg("foodNameEn").focus({preventScroll:true});
+    mg("foodFormSection").scrollIntoView({block:"start"});
+    // Avoid opening the virtual keyboard before the owner chooses a field.
+    (foodMobileLayout.matches ? mg("formTitle") : mg("foodNameEn")).focus({preventScroll:true});
 }
 function closeFoodForm() {
-    mg("foodForm").reset(); mg("foodId").value = ""; foodTranslator.reset(null); resetDescriptions(null); clearPhotoPreview();
+    mg("foodForm").reset(); clearFoodPhotoSelection(); mg("foodId").value = ""; foodTranslator.reset(null); resetDescriptions(null); clearPhotoPreview();
     mg("discardNewPhoto").hidden=true; mg("removePhotoLabel").hidden=true; mg("photoStatus").textContent="";
+    foodMessageAnchor.after(mg("foodMessage"));
     mg("foodFormSection").hidden = true;
+    const opener = foodEditorOpener;
+    foodEditorOpener = null;
+    if (opener && activeRestaurant && !mg("foodPanel").hidden && !mg("dashboardSection").hidden) {
+        const target = opener.isConnected && opener.getClientRects().length && !opener.disabled ? opener : mg("addFoodButton");
+        if (!target.disabled) target.focus();
+        else mg("foodPanel").scrollIntoView({block:"start"});
+    }
     updateFoodSelection();
 }
 function validatePhoto(file) {
@@ -493,7 +515,7 @@ function saveFood(event) {
     event.preventDefault();
     runManagementAction(async ctx => {
         const id = mg("foodId").value, category_id = mg("foodCategory").value;
-        const raw = mg("foodPrice").value, price = Number(raw), file = mg("foodImage").files[0];
+        const raw = mg("foodPrice").value, price = Number(raw), file = selectedFoodPhoto;
         if (!raw || !Number.isFinite(price) || price<0 || price>99999999.99 || Math.abs(price*100-Math.round(price*100))>0.00001) throw new Error("Enter a valid price with up to 2 decimal places.");
         if (!adminCategories.some(c => c.id === category_id)) throw new Error("Select a valid category.");
         if (id && !adminFoods.some(f => f.id === id)) throw new Error("Food item not found. Reload the dashboard.");
@@ -602,20 +624,38 @@ mg("previousFoodPage").addEventListener("click",()=>{if(!managementBusy && foodP
 mg("nextFoodPage").addEventListener("click",()=>{if(!managementBusy && foodPage<foodPageCount){foodPage++;renderAdminFoods();mg("foodResultCount").scrollIntoView({block:"start"});}});
 mg("foodCategory").addEventListener("change",()=>{if(!mg("foodId").value) mg("foodSortOrder").value=nextFoodOrder(mg("foodCategory").value);});
 mg("foodForm").addEventListener("submit",saveFood);
-mg("foodImage").addEventListener("change",event => {
-    const file=event.target.files[0]; clearPhotoPreview();
-    if (!file) { restoreExistingPhotoPreview(); return; }
+function selectFoodPhoto(event) {
+    if (managementBusy || mg("foodFormSection").hidden) return;
+    const file = event.target.files[0];
+    // Canceling a native picker must not discard a previous selection.
+    if (!file) return;
     try {
         window.TapexFoodImage.validateSource(file);
-        mg("removeFoodPhoto").checked=false;
-        previewObjectUrl=URL.createObjectURL(file);
-        mg("photoPreview").src=previewObjectUrl; mg("photoPreview").hidden=false;
-        mg("discardNewPhoto").hidden=false;
-        mg("photoStatus").textContent=`New photo selected (${window.TapexFoodImage.sizeText(file.size)}). Save to optimize and upload.`;
-        statusMessage("foodMessage","");
-    } catch(error) { event.target.value=""; restoreExistingPhotoPreview(); statusMessage("foodMessage",error.message); }
+        clearPhotoPreview();
+        selectedFoodPhoto = file;
+        // Clear the other picker, so only one filename is shown as selected.
+        mg(event.target.id === "foodImage" ? "foodCamera" : "foodImage").value = "";
+        mg("removeFoodPhoto").checked = false;
+        previewObjectUrl = URL.createObjectURL(file);
+        mg("photoPreview").src = previewObjectUrl;
+        mg("photoPreview").hidden = false;
+        mg("discardNewPhoto").hidden = false;
+        mg("photoStatus").textContent = `New photo selected (${window.TapexFoodImage.sizeText(file.size)}). Save to optimize and upload.`;
+        statusMessage("foodMessage", "");
+    } catch (error) {
+        clearFoodPhotoSelection();
+        restoreExistingPhotoPreview();
+        statusMessage("foodMessage", error.message);
+    }
+}
+["foodImage", "foodCamera"].forEach(id => mg(id).addEventListener("change", selectFoodPhoto));
+mg("discardNewPhoto").addEventListener("click", () => {
+    clearFoodPhotoSelection(); restoreExistingPhotoPreview(); statusMessage("foodMessage", "");
 });
-mg("discardNewPhoto").addEventListener("click",()=>{mg("foodImage").value="";restoreExistingPhotoPreview();});
-mg("removeFoodPhoto").addEventListener("change",()=>{if(mg("removeFoodPhoto").checked) mg("foodImage").value="";restoreExistingPhotoPreview();});
+mg("removeFoodPhoto").addEventListener("change", () => {
+    if (mg("removeFoodPhoto").checked) clearFoodPhotoSelection();
+    // Unchecking removal does not discard a newly selected replacement.
+    if (!selectedFoodPhoto) restoreExistingPhotoPreview();
+});
 mg("photoPreview").addEventListener("error",()=>{mg("photoPreview").hidden=true;mg("photoStatus").textContent="Preview unavailable. Check the photo before saving.";});
 console.info("TAPEX Advanced Food Management initialized.");
