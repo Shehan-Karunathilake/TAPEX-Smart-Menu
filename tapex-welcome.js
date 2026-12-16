@@ -6,7 +6,9 @@
     const SESSION_KEY = "tapex-welcome-seen-v1";
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const labels = { en: "Welcome to", ru: "Добро пожаловать в", zh: "欢迎来到" };
-    const MAX_VISIBLE_MS = 1050;
+    const mobile = window.matchMedia("(max-width: 767px)");
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const MAX_VISIBLE_MS = mobile.matches ? 500 : 1050;
     const MAX_START_MS = 650;
     let observer = null;
     let deadline = null;
@@ -18,7 +20,9 @@
         return grid?.getAttribute("aria-busy") === "false";
     }
     // Do not interrupt direct menu links, restored scroll positions or late loads.
-    if (motion.matches || location.hash || document.hidden || window.scrollY > 0 ||
+    if (motion.matches || connection?.saveData ||
+        ['slow-2g','2g','3g'].includes(connection?.effectiveType) ||
+        location.hash || document.hidden || window.scrollY > 0 ||
         performance.now() > MAX_START_MS || alreadyReady() ||
         performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
     try { if (sessionStorage.getItem(SESSION_KEY)) return; } catch {}
