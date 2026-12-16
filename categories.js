@@ -21,16 +21,24 @@
             const categories = adminCategories.filter(c => categorySection(c)===section).sort(byOrder);
             if (!categories.length) continue;
             list.append(node("h3","category-group-title",`${menuLabels[section]} · ${categories.length} categories`));
-            for (const category of categories) {
+            for (const [position, category] of categories.entries()) {
                 const foods = adminFoods.filter(f => f.category_id===category.id);
                 const visible = foods.filter(f => f.is_visible).length;
                 const card = node("article","category-admin-card");
-                const order = node("div","category-order",String(category.sort_order)); order.title = "Display order";
+                // List positions are always sequential within each menu. Stored display
+                // order remains an editable sorting priority, not a row number.
+                const order = node("div","category-order",String(position + 1));
+                order.title = `Position ${position + 1} · Saved display order: ${category.sort_order}`;
+                order.setAttribute("aria-label", `Category position ${position + 1}`);
                 const info = node("div","category-admin-info");
                 const translations = node("details","category-card-translations");
                 translations.open = !mobile.matches;
                 translations.append(node("summary","","Translations"),node("p","",`RU: ${category.name_ru || "Not translated"}`),node("p","",`ZH: ${category.name_zh || "Not translated"}`));
-                info.append(node("h3","",category.name_en),node("p","category-item-count",`${foods.length} items · ${visible} visible · ${foods.length-visible} hidden`),translations);
+                info.append(node("h3","",category.name_en),node("p","category-item-count",`${foods.length} items · ${visible} visible · ${foods.length-visible} hidden`));
+                if (Number(category.sort_order) !== position + 1) {
+                    info.append(node("p","helper-text",`Saved display order: ${category.sort_order}`));
+                }
+                info.append(translations);
                 const actions = node("div","category-actions");
                 actions.append(createActionButton("Edit","secondary-btn",() => openCategoryForm(category)),createActionButton("Delete","delete-btn",() => deleteCategory(category)));
                 card.append(order,info,actions); list.append(card); shown++;
