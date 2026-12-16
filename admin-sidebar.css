@@ -152,3 +152,45 @@ body:has(#dashboardSection .workspace-mobile-drawer[open]) { overflow:hidden; }
     #dashboardSection.workspace-mobile-ready .workspace-mobile-header { position:static; }
     html:has(#dashboardSection.workspace-mobile-ready:not([hidden])) { scroll-padding-top:12px; }
 }
+
+
+/* STEP 09.9A.3 — Mobile Overview only. Desktop and sign-in remain unchanged. */
+#dashboardSection #overviewPanel .workspace-overview-mobile,
+#dashboardSection #overviewPanel .workspace-quick-icon { display:none; }
+@media (max-width:850px) {
+    #dashboardSection.workspace-mobile-ready .workspace-main:has(#overviewPanel:not([hidden])) .dashboard-heading h2 { display:none; }
+    #dashboardSection.workspace-mobile-ready .workspace-main:has(#overviewPanel:not([hidden])) .dashboard-heading { padding-bottom:8px; }
+    #dashboardSection.workspace-mobile-ready .workspace-main:has(#overviewPanel:not([hidden])) .restaurant-info h3 { font-size:17px; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel { margin-top:12px; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-welcome { padding:0; background:none; border:0; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-welcome .eyebrow { display:none; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-welcome h2 { margin:0 0 4px; font-size:26px; line-height:1.2; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-welcome > p:last-child { font-size:13px; line-height:1.45; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .stat-card { padding:12px; min-width:0; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .stat-card span { font-size:12px; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .stat-card h2 { font-size:28px; line-height:1.2; margin-top:4px; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-total-stat { grid-column:1/-1; background:linear-gradient(125deg,#14384c,#103446); border-color:#32d6a155; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-total-stat h2 { font-size:36px; color:#f4f8fa; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-hidden-stat h2 { color:#d8b976; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-visibility { display:grid; gap:6px; margin-top:12px; }
+    #dashboardSection #overviewPanel .workspace-visibility-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    #dashboardSection #overviewPanel .workspace-visibility-heading strong { color:#32d6a1; font-size:13px; font-variant-numeric:tabular-nums; }
+    #dashboardSection #overviewPanel progress { display:block; width:100%; height:8px; border:0; border-radius:99px; overflow:hidden; appearance:none; background:#061e30; color:#32d6a1; accent-color:#32d6a1; }
+    #dashboardSection #overviewPanel progress::-webkit-progress-bar { background:#061e30; border-radius:99px; }
+    #dashboardSection #overviewPanel progress::-webkit-progress-value { background:#32d6a1; border-radius:99px; }
+    #dashboardSection #overviewPanel progress::-moz-progress-bar { background:#32d6a1; border-radius:99px; }
+    #dashboardSection #overviewPanel #workspaceVisibilitySummary { font-size:12px; color:#adc4ce; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-add-food { display:flex; width:100%; gap:8px; min-height:48px; font-size:15px; border-radius:12px; }
+    #dashboardSection #overviewPanel .workspace-add-food svg { width:20px; height:20px; flex:none; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-quick-card { margin-top:14px; padding:12px; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-quick-card .helper-text { margin-bottom:0; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-quick { display:flex; min-height:104px; padding:10px; gap:4px; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-quick strong { font-size:13px; line-height:1.35; overflow-wrap:anywhere; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-quick span { font-size:11px; line-height:1.35; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-quick-icon { display:block; width:22px; height:22px; color:#32d6a1; margin-bottom:3px; flex:none; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-arrow,
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-desktop-report { display:none; }
+    #dashboardSection.workspace-mobile-ready #overviewPanel .workspace-help { padding:12px; margin-top:12px; }
+}
