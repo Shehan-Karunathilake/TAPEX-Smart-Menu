@@ -117,6 +117,45 @@
         }
     };
 
+    // Safety-related text is owner-entered English; translate interface labels only.
+    const infoCopy = {
+        en: {eyebrow:"PLAN YOUR VISIT",title:"Restaurant information",location:"Location",hours:"Opening hours (local time, English)",directions:"Get directions",phone:"Call restaurant",diet:"Ingredients & dietary information",ingredients:"Ingredients",allergens:"Allergens & cross-contact",notes:"Dietary notes",source:"Kitchen-confirmed notes (English)",empty:"Detailed information has not been provided.",warning:"If you have an allergy or dietary requirement, confirm ingredients and cross-contact risks with restaurant staff before ordering. Missing information does not mean a dish is allergen-free."},
+        ru: {eyebrow:"ПЛАНИРУЙТЕ ВИЗИТ",title:"Информация о ресторане",location:"Местоположение",hours:"Часы работы (местное время, на английском)",directions:"Проложить маршрут",phone:"Позвонить в ресторан",diet:"Состав и диетическая информация",ingredients:"Ингредиенты",allergens:"Аллергены и перекрёстный контакт",notes:"Диетические примечания",source:"Информация подтверждена кухней (на английском)",empty:"Подробная информация не предоставлена.",warning:"При аллергии или особых требованиях к питанию уточните состав и риск перекрёстного контакта у сотрудников до заказа. Отсутствие информации не означает отсутствие аллергенов."},
+        zh: {eyebrow:"计划您的到访",title:"餐厅信息",location:"位置",hours:"营业时间（当地时间，英文）",directions:"获取路线",phone:"致电餐厅",diet:"配料与饮食信息",ingredients:"配料",allergens:"过敏原与交叉接触",notes:"饮食说明",source:"厨房已确认的信息（英文）",empty:"尚未提供详细信息。",warning:"如有食物过敏或特殊饮食需求，请在点餐前向餐厅工作人员确认配料和交叉接触风险。缺少信息并不表示菜品不含过敏原。"}
+    };
+    function setInfoText(id,row,value) {
+        const text = typeof value === "string" ? value.trim() : "";
+        $(id).textContent=text; $(row).hidden=!text; return Boolean(text);
+    }
+    function renderRestaurantInfo() {
+        const c=infoCopy[language];
+        for (const [id,key] of [["restaurantInfoEyebrow","eyebrow"],["restaurantInfoTitle","title"],["restaurantInfoLocationLabel","location"],["restaurantInfoHoursLabel","hours"],["restaurantInfoDirections","directions"],["restaurantInfoPhone","phone"]]) $(id).textContent=c[key];
+        const location=setInfoText("restaurantInfoLocation","restaurantInfoLocationRow",restaurant?.location);
+        const hours=setInfoText("restaurantInfoHours","restaurantInfoHoursRow",restaurant?.opening_hours);
+        const directions=safeUrl(restaurant?.directions_url);
+        let valid=false;
+        if(directions) {
+            const u=new URL(directions);
+            valid=u.hostname==="maps.app.goo.gl" || u.hostname==="maps.google.com" || (["google.com","www.google.com","google.lk","www.google.lk"].includes(u.hostname) && /^\/maps(?:\/|$)/.test(u.pathname));
+        }
+        setLink("restaurantInfoDirections",valid?directions:null);
+        const phone=restaurant?.contact_phone;
+        const hasPhone=typeof phone==="string" && /^\+[1-9][0-9]{6,14}$/.test(phone);
+        const call=$("restaurantInfoPhone");
+        if(hasPhone) call.href="tel:"+phone; else call.removeAttribute("href");
+        call.hidden=!hasPhone;
+        $("restaurantInfo").hidden=!(location||hours||valid||hasPhone);
+    }
+    function renderDietary(food) {
+        const c=infoCopy[language];
+        for(const [id,key] of [["fdDietaryTitle","diet"],["fdIngredientsLabel","ingredients"],["fdAllergenLabel","allergens"],["fdDietaryLabel","notes"],["fdDietarySource","source"],["fdDietaryEmpty","empty"],["fdAllergyWarning","warning"]]) $(id).textContent=c[key];
+        const verified=food.dietary_confirmed===true;
+        const ingredients=setInfoText("fdIngredientsNote","fdIngredientsRow",verified?food.ingredients_note:null);
+        const allergens=setInfoText("fdAllergenNote","fdAllergenRow",verified?food.allergen_note:null);
+        const notes=setInfoText("fdDietaryNote","fdDietaryRow",verified?food.dietary_note:null);
+        $("fdDietarySource").hidden=!(ingredients||allergens||notes);
+        $("fdDietaryEmpty").hidden=ingredients||allergens||notes;
+    }
     let restaurant = null;
     let categories = [];
     let foods = [];
@@ -322,6 +361,7 @@
         $("fdDescription").hidden = !description;
         $("fdPrice").textContent = `LKR ${priceFormatter.format(Number(food.price))}`;
         $("fdCurrency").textContent = t().currency;
+        renderDietary(food);
         const holder = $("fdPhoto");
         holder.replaceChildren();
         holder.hidden = true;
@@ -579,6 +619,7 @@
 
     function renderAll() {
         renderLanguage();
+        renderRestaurantInfo();
         renderMenuTabs();
         renderCategories();
         renderFoods();
@@ -601,7 +642,7 @@
         renderAll();
         try {
             const { data, error } = await db.from("restaurants")
-                .select("id,name,location,logo_url,cover_url,google_review_url,tripadvisor_url,whatsapp_url")
+                .select("id,name,location,logo_url,cover_url,google_review_url,tripadvisor_url,whatsapp_url,opening_hours,contact_phone,directions_url")
                 .eq("slug", RESTAURANT_SLUG)
                 .eq("is_published", true)
                 .maybeSingle();
@@ -619,7 +660,7 @@
                     .eq("restaurant_id", restaurant.id)
                     .order("sort_order").order("name_en").order("id")),
                 fetchAll(() => db.from("menu_items")
-                    .select("id,category_id,name_en,name_ru,name_zh,description_en,description_ru,description_zh,price,image_url,is_visible,sort_order,is_featured")
+                    .select("id,category_id,name_en,name_ru,name_zh,description_en,description_ru,description_zh,price,image_url,is_visible,sort_order,is_featured,ingredients_note,allergen_note,dietary_note,dietary_confirmed")
                     .eq("restaurant_id", restaurant.id)
                     .eq("is_visible", true)
                     .order("sort_order").order("name_en").order("id"))
