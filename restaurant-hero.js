@@ -1,4 +1,4 @@
-// TAPEX — high-resolution full-width photo hero.
+// TAPEX — STEP 09.10.1: mobile-first restaurant hero.
 // No database changes. Compatible with Step 09.8.1 index.html and Step 08.12 script.js.
 (() => {
     'use strict';
@@ -15,9 +15,9 @@
         'guests-at-table', 'guests-at-restaurant', 'restaurant-group'
     ].map(name => folder + name + '.webp');
     const copy = {
-        en: {tagline:'Discover our seaside dining experience.', pause:'Pause photos', play:'Play photos', prev:'Previous photo', next:'Next photo', group:'Restaurant photos', photo:'Photo', of:'of'},
-        ru: {tagline:'Откройте для себя наш ресторан у моря.', pause:'Пауза фото', play:'Показ фото', prev:'Предыдущее фото', next:'Следующее фото', group:'Фото ресторана', photo:'Фото', of:'из'},
-        zh: {tagline:'探索我们的海滨用餐体验。', pause:'暂停照片', play:'播放照片', prev:'上一张照片', next:'下一张照片', group:'餐厅照片', photo:'照片', of:'/'}
+        en: {tagline:'Discover our seaside dining experience.', pause:'Pause photos', play:'Play photos', prev:'Previous photo', next:'Next photo', group:'Restaurant photos', photo:'Photo', of:'of', reviews:'Guest reviews', contact:'Contact & review links', both:'Reviews & contact'},
+        ru: {tagline:'Откройте для себя наш ресторан у моря.', pause:'Пауза фото', play:'Показ фото', prev:'Предыдущее фото', next:'Следующее фото', group:'Фото ресторана', photo:'Фото', of:'из', reviews:'Отзывы гостей', contact:'Контакты и отзывы', both:'Отзывы и контакты'},
+        zh: {tagline:'探索我们的海滨用餐体验。', pause:'暂停照片', play:'播放照片', prev:'上一张照片', next:'下一张照片', group:'餐厅照片', photo:'照片', of:'/', reviews:'宾客评价', contact:'联系与评价', both:'评价与联系'}
     };
     function safeCover(value) {
         try {
@@ -54,6 +54,44 @@
         if (links) hero.append(links);
         hero.append(controls);
 
+        // On phones, put the full menu before the review carousel and contact links.
+        // Reuse the existing nodes and restore their original desktop positions.
+        const guestReviews = document.getElementById('guestReviews');
+        const menuStart = document.getElementById('menuStart');
+        const mobile = matchMedia('(max-width: 767px)');
+        const reviewShortcut = document.createElement('a');
+        reviewShortcut.className = 'tapex-hero-review-shortcut';
+        reviewShortcut.hidden = true;
+        hero.append(reviewShortcut);
+        const guestMarker = document.createComment('TAPEX desktop guest reviews position');
+        if (guestReviews) guestReviews.before(guestMarker);
+        if (links) links.tabIndex = -1;
+
+        function updateReviewShortcut() {
+            const t = labels();
+            const hasReviews = !!guestReviews && !guestReviews.hidden;
+            const hasLinks = !!links && !links.hidden;
+            const target = hasReviews ? guestReviews : hasLinks ? links : null;
+            reviewShortcut.hidden = !mobile.matches || !target;
+            if (target) {
+                reviewShortcut.href = '#' + target.id;
+                reviewShortcut.textContent = hasReviews && hasLinks ? t.both : hasReviews ? t.reviews : t.contact;
+            } else {
+                reviewShortcut.removeAttribute('href');
+            }
+        }
+        function arrangeSections() {
+            if (mobile.matches && menuStart) {
+                // Insert in actual reading order, not just visual CSS order.
+                if (guestReviews) menuStart.after(guestReviews);
+                if (links) (guestReviews || menuStart).after(links);
+            } else {
+                if (guestReviews && guestMarker.parentNode) guestMarker.after(guestReviews);
+                if (links) hero.insertBefore(links, controls);
+            }
+            updateReviewShortcut();
+        }
+
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
         const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
         const dataSaving = () => connection?.saveData === true;
@@ -69,6 +107,7 @@
         function updateControls() {
             const t = labels(), usable = available();
             tagline.textContent = t.tagline;
+            updateReviewShortcut();
             controls.setAttribute('aria-label',t.group);
             prev.setAttribute('aria-label',t.prev); next.setAttribute('aria-label',t.next);
             pause.textContent = paused ? t.play : t.pause;
@@ -206,6 +245,11 @@
         }
         new MutationObserver(updateControls).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
         new MutationObserver(reload).observe(hero,{attributes:true,attributeFilter:['data-restaurant-cover']});
+        if (mobile.addEventListener) mobile.addEventListener('change', arrangeSections);
+        else mobile.addListener(arrangeSections);
+        const reviewObserver = new MutationObserver(updateReviewShortcut);
+        [guestReviews, links].filter(Boolean).forEach(el => reviewObserver.observe(el, {attributes:true,attributeFilter:['hidden']}));
+        arrangeSections();
         reload();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',initialize,{once:true});
